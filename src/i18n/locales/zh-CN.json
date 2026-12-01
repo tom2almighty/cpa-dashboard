@@ -305,7 +305,7 @@
       "renewal_verified": "自动续期已验证"
     },
     "verify_credential": "验证推理",
-    "verify_hint": "将使用 {{name}} 发送一次独立会话的最小推理请求，会消耗少量额度。成功仅验证推理可用，不代表自动续期正常，也不会清除已有额度冷却。",
+    "verify_hint": "将使用 {{name}} 发送一次独立会话的最小推理请求，会消耗少量额度。成功会验证推理可用并解除当前凭据级额度冷却，但不影响独立模型冷却，也不代表自动续期正常。",
     "verify_model": "模型（可选，留空由 CPA 选择）",
     "verify_success": "推理验证通过；自动续期状态单独记录",
     "verify_incomplete": "请求结束，但凭据尚未通过推理验证",
@@ -1165,6 +1165,19 @@
         "label": "Antigravity TOS 违规池暂停时长",
         "hint": "任一凭据触发 403 TOS_VIOLATION 被停用时，将其余活跃 Antigravity 凭据保护性暂停的 Go 时长（如 6h）；默认 0（不暂停其余凭据）"
       },
+      "oauth/providers/antigravity/aicode-endpoint-mode": {
+        "label": "Antigravity AICode 端点模式",
+        "hint": "选择上游推理协议。v1internal 使用旧版 daily-cloudcode-pa；auto 需上游迁移或端点标志且凭据具备 auth/aicode 权限；v1alpha 优先走 aicode.googleapis.com（鉴权、权限、地区与额度拒绝不会回退）。可被环境变量 USE_AICODE=true|false 覆盖",
+        "options": {
+          "v1internal": "v1internal（默认）",
+          "auto": "自动 (auto)",
+          "v1alpha": "v1alpha"
+        }
+      },
+      "oauth/providers/antigravity/skip-refresh-on-tos-violation": {
+        "label": "TOS 违规凭据跳过后台刷新",
+        "hint": "开启后，因 403 TOS_VIOLATION 停用的 Antigravity 凭据不再参与周期性后台 OAuth 刷新，避免标记账号继续通过共享代理 IP 刷新；默认关闭，手动强制刷新仍可用"
+      },
       "oauth/providers/antigravity/signature-cache-enabled": {
         "label": "Antigravity 思考签名缓存",
         "hint": "缓存并验证思考块签名以大幅提升多并发吞吐与稳定性"
@@ -1277,7 +1290,7 @@
       },
       "upstream/codex/stream-bootstrap-buffering": {
         "label": "Codex 流启动缓冲",
-        "hint": "首个生成事件前暂存握手与心跳帧，便于流内过载时在提交响应头前切换凭据"
+        "hint": "首个生成事件前暂存握手与心跳帧，便于流内过载、限流或结构化账单额度耗尽（insufficient_quota / credit_balance_exhausted）时在提交响应头前切换凭据"
       },
       "upstream/codex/stream-bootstrap-timeout": {
         "label": "Codex 流启动缓冲时限",

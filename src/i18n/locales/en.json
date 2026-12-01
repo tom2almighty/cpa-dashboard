@@ -305,7 +305,7 @@
       "renewal_verified": "Automatic renewal verified"
     },
     "verify_credential": "Verify inference",
-    "verify_hint": "Send a minimal inference request using {{name}} in an isolated session. This consumes a small amount of quota. Success only verifies inference, not automatic renewal, and does not clear existing quota cooldowns.",
+    "verify_hint": "Send a minimal inference request using {{name}} in an isolated session. This consumes a small amount of quota. Success verifies inference and releases active credential-level quota cooldowns, while preserving independent per-model cooldowns and not verifying automatic renewal.",
     "verify_model": "Model (optional; CPA selects one when empty)",
     "verify_success": "Inference verified; automatic renewal is tracked separately",
     "verify_incomplete": "The request completed, but inference is not verified for this credential",
@@ -1165,6 +1165,19 @@
         "label": "Antigravity TOS Pause Window",
         "hint": "Go duration (e.g. 6h) to protectively pause remaining active Antigravity credentials when any credential is disabled on 403 TOS_VIOLATION; defaults to 0 (disabled)"
       },
+      "oauth/providers/antigravity/aicode-endpoint-mode": {
+        "label": "Antigravity AICode Endpoint Mode",
+        "hint": "Select the upstream inference protocol. v1internal uses legacy daily-cloudcode-pa; auto requires an upstream migration or endpoint flag plus auth/aicode scope; v1alpha prefers aicode.googleapis.com (auth, permission, location, and quota denials never fall back). Overridden by USE_AICODE=true|false",
+        "options": {
+          "v1internal": "v1internal (default)",
+          "auto": "Auto (auto)",
+          "v1alpha": "v1alpha"
+        }
+      },
+      "oauth/providers/antigravity/skip-refresh-on-tos-violation": {
+        "label": "Skip Background Refresh on TOS Violation",
+        "hint": "When enabled, skip periodic background OAuth token refresh for Antigravity credentials suspended with 403 TOS_VIOLATION so flagged accounts do not keep refreshing over shared proxy IPs; defaults to false, manual force-refresh still works"
+      },
       "oauth/providers/antigravity/signature-cache-enabled": {
         "label": "Antigravity Signature Cache",
         "hint": "Cache and validate thinking block signatures to greatly improve concurrent throughput and stability"
@@ -1277,7 +1290,7 @@
       },
       "upstream/codex/stream-bootstrap-buffering": {
         "label": "Codex Stream Bootstrap Buffering",
-        "hint": "Hold handshake and heartbeat frames until the first generated event so in-stream overloads can fail over before headers are sent"
+        "hint": "Hold handshake and heartbeat frames until the first generated event so in-stream overloads, rate limits, and structured billing quota exhaustion (insufficient_quota / credit_balance_exhausted) can fail over before headers are sent"
       },
       "upstream/codex/stream-bootstrap-timeout": {
         "label": "Codex Stream Bootstrap Timeout",

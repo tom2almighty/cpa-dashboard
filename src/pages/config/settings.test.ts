@@ -114,6 +114,24 @@ test("每个配置项的中英文 label 与 hint 齐全,且没有界面已移除
   expect(stale).toEqual([]);
 });
 
+test("select 配置项的每个 option 在中英文词条都有对应文案", () => {
+  const missing: string[] = [];
+  const selectSettings = GROUPS.flatMap((group) =>
+    group.sections.flatMap((section) => section.items.filter((item) => item.type === "select")),
+  );
+
+  for (const [lang, locale] of Object.entries(locales)) {
+    for (const setting of selectSettings) {
+      const options = (locale.fields[setting.endpoint] as { options?: Record<string, string> } | undefined)?.options;
+      for (const option of setting.options ?? []) {
+        if (!options?.[option]?.trim()) missing.push(`${lang} ${setting.endpoint}.options.${option}`);
+      }
+    }
+  }
+
+  expect(missing).toEqual([]);
+});
+
 test("tab 名称、分组说明与小节标题中英文齐全", () => {
   const missing: string[] = [];
 
@@ -238,6 +256,24 @@ test("配置页编辑器用到的 config.settings 词条中英文齐全,且没�
   expect(stale).toEqual([]);
 });
 
+test("select 配置项的每个 option 在中英文词条都有对应文案", () => {
+  const missing: string[] = [];
+  const selectSettings = GROUPS.flatMap((group) =>
+    group.sections.flatMap((section) => section.items.filter((item) => item.type === "select")),
+  );
+
+  for (const [lang, locale] of Object.entries(locales)) {
+    for (const setting of selectSettings) {
+      const options = (locale.fields[setting.endpoint] as { options?: Record<string, string> } | undefined)?.options;
+      for (const option of setting.options ?? []) {
+        if (!options?.[option]?.trim()) missing.push(`${lang} ${setting.endpoint}.options.${option}`);
+      }
+    }
+  }
+
+  expect(missing).toEqual([]);
+});
+
 test("readPath 支持新版 canonical 路径以及历史别名回退", () => {
   const canonicalConfig = {
     upstream: {
@@ -258,6 +294,10 @@ test("readPath 支持新版 canonical 路径以及历史别名回退", () => {
         claude: {
           "oauth-include-create-api-key": false,
         },
+        antigravity: {
+          "aicode-endpoint-mode": "auto",
+          "skip-refresh-on-tos-violation": true,
+        },
       },
     },
   };
@@ -265,6 +305,8 @@ test("readPath 支持新版 canonical 路径以及历史别名回退", () => {
   expect(readPath(canonicalConfig, "upstream/claude/disable-claude-cloak-mode")).toBe(true);
   expect(readPath(canonicalConfig, "client/codex/optimize-multi-agent-v2")).toBe(true);
   expect(readPath(canonicalConfig, "oauth/providers/claude/oauth-include-create-api-key")).toBe(false);
+  expect(readPath(canonicalConfig, "oauth/providers/antigravity/aicode-endpoint-mode")).toBe("auto");
+  expect(readPath(canonicalConfig, "oauth/providers/antigravity/skip-refresh-on-tos-violation")).toBe(true);
 
   const legacyConfig = {
     claude: {

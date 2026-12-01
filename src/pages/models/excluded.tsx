@@ -20,6 +20,17 @@ import { ALIAS_CHANNELS, EXCLUDED_VISIBLE, oauthOf, SuggestInput, useCatalog } f
 
 // ---------- 排除模型 ----------
 
+function parseRulesText(text: string): string[] {
+  return [
+    ...new Set(
+      text
+        .split(/[\n,]/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
 export function ExcludedDialog({
   provider: initial,
   models,
@@ -34,6 +45,7 @@ export function ExcludedDialog({
   const uid = useId();
   const [provider, setProvider] = useState(initial);
   const [textMode, setTextMode] = useState(false);
+  const [textDraft, setTextDraft] = useState("");
   const [search, setSearch] = useState("");
   const [customInput, setCustomInput] = useState("");
 
@@ -46,8 +58,6 @@ export function ExcludedDialog({
     const list = catalog.data?.map((m) => m.id) ?? [];
     return [...new Set(list)].sort();
   }, [catalog.data]);
-
-  const textValue = useMemo(() => rules.join("\n"), [rules]);
 
   const addRule = (pattern: string) => {
     const trimmed = pattern.trim();
@@ -79,7 +89,7 @@ export function ExcludedDialog({
 
   const save = useMutation({
     mutationFn: () => {
-      const clean = rules.map((s) => s.trim()).filter(Boolean);
+      const clean = textMode ? parseRulesText(textDraft) : [...new Set(rules.map((s) => s.trim()).filter(Boolean))];
       // v8: /config/oauth/excluded-models/<provider>
       const path = configPath("oauth", "excluded-models", provider);
       return clean.length
@@ -141,7 +151,19 @@ export function ExcludedDialog({
                   ? t("models.upstream_count", { count: upstreamModels.length })
                   : t("models.fetch_models")}
               </Button>
-              <ModeTabs mode={textMode ? "text" : "visual"} onChange={(mode) => setTextMode(mode === "text")} />
+              <ModeTabs
+                mode={textMode ? "text" : "visual"}
+                onChange={(mode) => {
+                  const nextText = mode === "text";
+                  if (nextText === textMode) return;
+                  if (nextText) {
+                    setTextDraft(rules.join("\n"));
+                  } else {
+                    setRules(parseRulesText(textDraft));
+                  }
+                  setTextMode(nextText);
+                }}
+              />
             </div>
           </div>
 
@@ -149,16 +171,8 @@ export function ExcludedDialog({
             <div className="grid gap-1.5">
               <Textarea
                 id={`${uid}-models`}
-                value={textValue}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setRules(
-                    val
-                      .split(/[\n,]/)
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  );
-                }}
+                value={textDraft}
+                onChange={(e) => setTextDraft(e.target.value)}
                 className="min-h-56 font-mono text-xs leading-relaxed"
                 placeholder={"gpt-5-codex-mini\n*-mini\nclaude-3-haiku*"}
               />

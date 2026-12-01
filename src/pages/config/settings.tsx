@@ -385,6 +385,13 @@ export const GROUPS: ConfigGroup[] = [
         items: [
           { endpoint: "oauth/providers/antigravity/antigravity-credits", type: "bool", fallback: true },
           { endpoint: "oauth/providers/antigravity/tos-pause-window", type: "text", fallback: "0" },
+          {
+            endpoint: "oauth/providers/antigravity/aicode-endpoint-mode",
+            type: "select",
+            options: ["v1internal", "auto", "v1alpha"],
+            fallback: "v1internal",
+          },
+          { endpoint: "oauth/providers/antigravity/skip-refresh-on-tos-violation", type: "bool", fallback: false },
           { endpoint: "oauth/providers/antigravity/signature-cache-enabled", type: "bool", fallback: true },
           { endpoint: "oauth/providers/antigravity/signature-bypass-strict", type: "bool" },
           { endpoint: "oauth/providers/antigravity/sensitive-words", type: "list" },
