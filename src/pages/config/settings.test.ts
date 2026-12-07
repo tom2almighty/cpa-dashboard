@@ -124,7 +124,8 @@ test("select 配置项的每个 option 在中英文词条都有对应文案", ()
     for (const setting of selectSettings) {
       const options = (locale.fields[setting.endpoint] as { options?: Record<string, string> } | undefined)?.options;
       for (const option of setting.options ?? []) {
-        if (!options?.[option]?.trim()) missing.push(`${lang} ${setting.endpoint}.options.${option}`);
+        const optionKey = option === "" ? "default" : option;
+        if (!options?.[optionKey]?.trim()) missing.push(`${lang} ${setting.endpoint}.options.${optionKey}`);
       }
     }
   }
@@ -266,7 +267,8 @@ test("select 配置项的每个 option 在中英文词条都有对应文案", ()
     for (const setting of selectSettings) {
       const options = (locale.fields[setting.endpoint] as { options?: Record<string, string> } | undefined)?.options;
       for (const option of setting.options ?? []) {
-        if (!options?.[option]?.trim()) missing.push(`${lang} ${setting.endpoint}.options.${option}`);
+        const optionKey = option === "" ? "default" : option;
+        if (!options?.[optionKey]?.trim()) missing.push(`${lang} ${setting.endpoint}.options.${optionKey}`);
       }
     }
   }
@@ -328,6 +330,69 @@ test("readPath 支持新版 canonical 路径以及历史别名回退", () => {
   expect(readPath(legacyConfig, "upstream/claude/disable-claude-cloak-mode")).toBe(true);
   expect(readPath(legacyConfig, "client/codex/optimize-multi-agent-v2")).toBe(true);
   expect(readPath(legacyConfig, "oauth/providers/claude/oauth-include-create-api-key")).toBe(false);
+});
+
+test("parseValue 支持 float 数值校验", () => {
+  expect(parseValue("float", "0")).toBe(0);
+  expect(parseValue("float", "0.5")).toBe(0.5);
+  expect(parseValue("float", " 0.75 ")).toBe(0.75);
+  expect(parseValue("float", "abc")).toBeUndefined();
+  expect(parseValue("float", "1.")).toBeUndefined();
+  expect(parseValue("float", "")).toBeUndefined();
+});
+
+test("readPath 读取新增 KV/Routing/Claude Cloak/Antigravity/Devin 路径", () => {
+  const cfg = {
+    server: {
+      "kv-store": {
+        "thought-signature-ttl": "24h",
+        "sync-mode": "batch",
+        "sync-interval": "5s",
+        "ttl-refresh-threshold": 0.5,
+      },
+    },
+    routing: {
+      "session-affinity-rebind-on-models": ["claude-fable-5-2"],
+    },
+    upstream: {
+      claude: {
+        cloak: {
+          entrypoint: "sdk-cli",
+          "system-prompt-prefix": "prefix",
+          "system-prompt-prefix-file": "/tmp/prefix.txt",
+          "cache-ttl": "5m",
+        },
+      },
+    },
+    oauth: {
+      providers: {
+        antigravity: {
+          "refresh-mode": "lazy",
+          "refresh-lead": "5m",
+          "gzip-request-min-bytes": 0,
+          "preserve-stream-usage-metadata": true,
+          "user-agent-platform": "darwin/arm64",
+          "strict-hub-envelope": true,
+          "connection-pool": {
+            "reuse-within-turn": true,
+            "share-with-probes": true,
+          },
+        },
+        devin: {
+          "model-level-cooling": true,
+        },
+      },
+    },
+  };
+  expect(readPath(cfg, "server/kv-store/thought-signature-ttl")).toBe("24h");
+  expect(readPath(cfg, "server/kv-store/sync-mode")).toBe("batch");
+  expect(readPath(cfg, "server/kv-store/ttl-refresh-threshold")).toBe(0.5);
+  expect(readPath(cfg, "routing/session-affinity-rebind-on-models")).toEqual(["claude-fable-5-2"]);
+  expect(readPath(cfg, "upstream/claude/cloak/entrypoint")).toBe("sdk-cli");
+  expect(readPath(cfg, "upstream/claude/cloak/cache-ttl")).toBe("5m");
+  expect(readPath(cfg, "oauth/providers/antigravity/refresh-mode")).toBe("lazy");
+  expect(readPath(cfg, "oauth/providers/antigravity/connection-pool/reuse-within-turn")).toBe(true);
+  expect(readPath(cfg, "oauth/providers/devin/model-level-cooling")).toBe(true);
 });
 
 test("只有管理密钥字段会替换本地管理密钥", () => {

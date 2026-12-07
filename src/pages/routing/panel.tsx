@@ -1,6 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { ArrowLeftRight, ListOrdered, Scale } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeftRight, ListOrdered, Scale, Unlink } from "lucide-react";
+import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,9 +13,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useI18n } from "@/i18n/context";
+import { releaseSessionAffinityById } from "@/lib/credentials";
 import {
   clampWeight,
   ROUTING_STRATEGIES,
@@ -44,7 +49,32 @@ export function PolicyPanel({
   onChange: (next: RoutingSettings) => void;
 }) {
   const { t } = useI18n();
+  const [releaseOpen, setReleaseOpen] = useState(false);
+  const [sessionId, setSessionId] = useState("");
   const update = (patch: Partial<RoutingSettings>) => onChange({ ...settings, ...patch });
+
+  const releaseSession = useMutation({
+    mutationFn: (id: string) => releaseSessionAffinityById(id),
+    onSuccess: (res) => {
+      if (!res.active) {
+        toast.info(t("routing.release_session_inactive"));
+      } else if (res.removed === 0) {
+        toast.info(t("routing.release_session_none", { id: res.session_id ?? sessionId.trim() }));
+      } else {
+        toast.success(
+          t("routing.release_session_done", { id: res.session_id ?? sessionId.trim(), count: res.removed }),
+        );
+      }
+      setSessionId("");
+      setReleaseOpen(false);
+    },
+  });
+
+  const submitRelease = (event: FormEvent) => {
+    event.preventDefault();
+    const trimmed = sessionId.trim();
+    if (trimmed && !releaseSession.isPending) releaseSession.mutate(trimmed);
+  };
 
   const readCount = (value: string): number => {
     const parsed = Number.parseInt(value, 10);
@@ -99,18 +129,62 @@ export function PolicyPanel({
         </ToggleGroup>
       </section>
 
-      <section className="flex items-start justify-between gap-3 border-t pt-4">
-        <div className="min-w-0">
-          <h3 className="text-xs font-medium">{t("routing.session_affinity")}</h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t("routing.session_affinity_desc")}</p>
+      <section className="space-y-2.5 border-t pt-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-xs font-medium">{t("routing.session_affinity")}</h3>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              {t("routing.session_affinity_desc")}
+            </p>
+          </div>
+          <Switch
+            checked={settings.sessionAffinity}
+            disabled={disabled}
+            aria-label={t("routing.session_affinity")}
+            onCheckedChange={(checked) => update({ sessionAffinity: checked })}
+          />
         </div>
-        <Switch
-          checked={settings.sessionAffinity}
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          className="gap-1.5"
           disabled={disabled}
-          aria-label={t("routing.session_affinity")}
-          onCheckedChange={(checked) => update({ sessionAffinity: checked })}
-        />
+          onClick={() => setReleaseOpen(true)}
+        >
+          <Unlink className="size-3" />
+          {t("routing.release_session")}
+        </Button>
       </section>
+
+      <Dialog open={releaseOpen} onOpenChange={(open) => !releaseSession.isPending && setReleaseOpen(open)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("routing.release_session_title")}</DialogTitle>
+            <DialogDescription>{t("routing.release_session_desc")}</DialogDescription>
+          </DialogHeader>
+          <form id="release-session-form" onSubmit={submitRelease} className="grid gap-2">
+            <Label htmlFor="routing-release-session-id">{t("routing.release_session_label")}</Label>
+            <Input
+              id="routing-release-session-id"
+              value={sessionId}
+              onChange={(event) => setSessionId(event.target.value)}
+              placeholder={t("routing.release_session_placeholder")}
+              disabled={releaseSession.isPending}
+              className="font-mono text-xs"
+            />
+          </form>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReleaseOpen(false)} disabled={releaseSession.isPending}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" form="release-session-form" disabled={!sessionId.trim() || releaseSession.isPending}>
+              {releaseSession.isPending && <Spinner />}
+              {t("routing.release_session_confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <section className="space-y-3 border-t pt-4">
         <h3 className="text-xs font-medium text-muted-foreground">{t("routing.retry_label")}</h3>

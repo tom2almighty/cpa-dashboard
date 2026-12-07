@@ -295,7 +295,8 @@
       "expired_sign_in_required": "Token expired; sign-in required",
       "retry_scheduled": "Renewal retry scheduled",
       "awaiting_first_renewal": "Awaiting first automatic renewal",
-      "renewal_verified": "Automatic renewal verified"
+      "renewal_verified": "Automatic renewal verified",
+      "disabled": "Disabled"
     },
     "recovery_stages": {
       "sign_in_required": "Sign-in required",
@@ -311,7 +312,15 @@
     "verify_incomplete": "The request completed, but inference is not verified for this credential",
     "status_tos_violation": "TOS Violation",
     "tos_violation_hint": "CPA disabled this credential after an upstream 403 TOS_VIOLATION response. Re-enable it manually once the appeal is resolved.",
-    "tos_appeal_default": "Open appeal link"
+    "tos_appeal_default": "Open appeal link",
+    "status_account_on_hold": "Account on hold",
+    "account_on_hold_hint": "CPA disabled this Claude credential after OAuth refresh returned account_on_hold. Check account standing before signing in again or re-enabling.",
+    "organization_type": "Organization type:",
+    "rate_limit_tier": "Rate limit tier:",
+    "release_session_affinity": "Release session affinity",
+    "session_affinity_released": "Released {{count}} session binding(s) for {{name}}",
+    "session_affinity_none": "No active session bindings for {{name}}",
+    "session_affinity_inactive": "Session affinity (routing.session-affinity) is currently disabled"
   },
   "oauth": {
     "title": "OAuth Login",
@@ -424,6 +433,16 @@
     "cloak_always": "always",
     "cloak_never": "never",
     "cloak_uncloak": "uncloak",
+    "cloak_entrypoint": "Cloak entrypoint",
+    "cloak_entrypoint_cli": "cli",
+    "cloak_entrypoint_sdk_cli": "sdk-cli",
+    "cloak_entrypoint_named": "Cloak entrypoint for key {{n}}",
+    "cloak_cache_ttl": "Cache TTL",
+    "cloak_cache_ttl_5m": "5m",
+    "cloak_cache_ttl_1h": "1h",
+    "cloak_cache_ttl_named": "Cloak cache TTL for key {{n}}",
+    "allow_vertex_signatures": "Allow Vertex Signatures",
+    "allow_vertex_signatures_hint": "For Vertex-backed relays serving AI Studio paths: preserve bare-Tink thought signatures instead of replacing them with the bypass sentinel",
     "inherit": "Inherit",
     "disabled": "Off",
     "disable_cooling": "Disable cooling",
@@ -1549,6 +1568,96 @@
       "oauth/providers/codex/signin-with-chatgpt-identifier": {
         "label": "Sign in with ChatGPT Identifier",
         "hint": "agent_name_hint and User-Agent prefix used by Codex SIWC OAuth and API requests, default CLIProxyAPI"
+      },
+      "server/kv-store/thought-signature-ttl": {
+        "label": "Thought Signature TTL",
+        "hint": "Global TTL for cached thought signatures and Antigravity ownership leases (whole-second Go duration, minimum 1s, default 168h); applies to persistent KV and in-memory fallback"
+      },
+      "server/kv-store/sync-mode": {
+        "label": "KV Store Sync Mode",
+        "hint": "Local bbolt disk sync mode: sync fsyncs each write; batch coalesces concurrent writes; periodic flushes on an interval (lowest fsync overhead; abrupt crash may require deleting kv.db). Ignored in Home mode",
+        "options": {
+          "sync": "Per-write sync (sync)",
+          "batch": "Coalesced batch (batch)",
+          "periodic": "Periodic flush (periodic)"
+        }
+      },
+      "server/kv-store/sync-interval": {
+        "label": "KV Periodic Sync Interval",
+        "hint": "db.Sync interval when sync-mode is periodic (Go duration, minimum 100ms, default 5s)"
+      },
+      "server/kv-store/ttl-refresh-threshold": {
+        "label": "KV Sliding TTL Refresh Threshold",
+        "hint": "Skip redundant local bbolt rewrites while remaining TTL is at or above this fraction; 0 (disabled, refresh every hit) or (0, 1) (e.g. 0.5 skips until < 50% remains)"
+      },
+      "routing/session-affinity-rebind-on-models": {
+        "label": "Never-Rebind Models",
+        "hint": "Models that always use the never rebind policy regardless of session-affinity-rebind-on (one per line; ignores case and thinking suffixes). Ignored when session-affinity is off"
+      },
+      "upstream/claude/cloak/entrypoint": {
+        "label": "Claude Cloak Default Entrypoint",
+        "hint": "Default cloaked Claude Code flavor: cli (interactive CLI) or sdk-cli (non-interactive claude -p / Agent SDK CLI); switches identity text, cc_entrypoint, User-Agent suffix, and betas together",
+        "options": {
+          "cli": "Interactive CLI (cli)",
+          "sdk-cli": "Agent SDK CLI (sdk-cli)"
+        }
+      },
+      "upstream/claude/cloak/system-prompt-prefix": {
+        "label": "Claude Cloak System Prompt Prefix",
+        "hint": "Optional extra top-level system text (or JSON array of text blocks) inserted after billing and identity blocks on cloaked requests"
+      },
+      "upstream/claude/cloak/system-prompt-prefix-file": {
+        "label": "Claude Cloak System Prompt Prefix File",
+        "hint": "File path loaded for extra top-level system text when system-prompt-prefix is empty"
+      },
+      "upstream/claude/cloak/cache-ttl": {
+        "label": "Claude Cloak Default Cache TTL",
+        "hint": "Default prompt cache TTL for cloaked requests: empty keeps default (1h on OAuth/CLI profiles), or choose 5m / 1h",
+        "options": {
+          "default": "Default (profile default)",
+          "5m": "5 minutes (5m)",
+          "1h": "1 hour (1h)"
+        }
+      },
+      "oauth/providers/antigravity/refresh-mode": {
+        "label": "Antigravity Refresh Mode",
+        "hint": "proactive (default) refreshes in the background; lazy refreshes on demand to avoid idle token exchanges",
+        "options": {
+          "proactive": "Proactive background (proactive)",
+          "lazy": "On-demand lazy (lazy)"
+        }
+      },
+      "oauth/providers/antigravity/refresh-lead": {
+        "label": "Antigravity Refresh Lead",
+        "hint": "Optional lead duration before token expiry (Go duration, e.g. 5m)"
+      },
+      "oauth/providers/antigravity/gzip-request-min-bytes": {
+        "label": "Antigravity Gzip Request Threshold (bytes)",
+        "hint": "-1 disables compression; 0 considers every generation request body; positive sets the minimum size"
+      },
+      "oauth/providers/antigravity/preserve-stream-usage-metadata": {
+        "label": "Preserve Stream Usage Metadata",
+        "hint": "Preserve intermediate usageMetadata fields in upstream SSE frames; disabled by default"
+      },
+      "oauth/providers/antigravity/user-agent-platform": {
+        "label": "Antigravity UA Platform",
+        "hint": "Override the User-Agent platform: host or an explicit Go OS/architecture pair (e.g. darwin/arm64, linux/amd64)"
+      },
+      "oauth/providers/antigravity/strict-hub-envelope": {
+        "label": "Antigravity Strict Hub Envelope",
+        "hint": "Generate session-scoped Hub request IDs"
+      },
+      "oauth/providers/antigravity/connection-pool/reuse-within-turn": {
+        "label": "Antigravity Reuse Connection Within Turn",
+        "hint": "Reuse one connection across legs within a turn without cross-turn pooling"
+      },
+      "oauth/providers/antigravity/connection-pool/share-with-probes": {
+        "label": "Antigravity Share Pool With Probes",
+        "hint": "Share an enabled credential connection pool with model discovery probes"
+      },
+      "oauth/providers/devin/model-level-cooling": {
+        "label": "Devin Model-Level Cooling",
+        "hint": "Scope Devin daily/weekly quota cooldowns to the requested model so unmetered or free models can keep serving"
       }
     }
   },
@@ -1703,6 +1812,15 @@
     "reload": "Reload",
     "reload_title": "Reload routing configuration",
     "reload_desc": "Current unsaved changes will be discarded and the configuration re-read from CPA.",
-    "disabled": "Off"
+    "disabled": "Off",
+    "release_session": "Release by session ID",
+    "release_session_title": "Release session affinity",
+    "release_session_desc": "Release credential bindings for a specific session_id without interrupting in-flight requests; subsequent turns re-select under current priorities.",
+    "release_session_label": "Session ID (session_id)",
+    "release_session_placeholder": "Enter X-Session-ID or session identifier",
+    "release_session_confirm": "Release",
+    "release_session_done": "Released {{count}} binding(s) for session {{id}}",
+    "release_session_none": "No active bindings for session {{id}}",
+    "release_session_inactive": "Session affinity (routing.session-affinity) is currently disabled"
   }
 }

@@ -27,7 +27,7 @@ import { api, errorText } from "@/lib/api";
 import { diffFields, type Fields, NUMBER_FIELDS, readFields } from "@/lib/auth-file-fields";
 import { accountName, CREDENTIALS_KEY } from "@/lib/credentials";
 import { formatDateTime } from "@/lib/format";
-import { type AuthFile, authState } from "@/lib/types";
+import { type AuthFile, authState, isAccountOnHold } from "@/lib/types";
 import { RenewalDetails } from "./recovery";
 import { contentQuery, file } from "./shared";
 
@@ -40,6 +40,16 @@ export function StatusCell({ file: f }: { file: AuthFile }) {
         <span className="grid gap-0.5" title={t("auth_files.tos_violation_hint")}>
           <Badge variant="destructive" className="w-fit">
             {t("auth_files.status_tos_violation")}
+          </Badge>
+          <span className="text-xs text-muted-foreground">{t("auth_files.status_disabled")}</span>
+        </span>
+      );
+    }
+    if (isAccountOnHold(f)) {
+      return (
+        <span className="grid gap-0.5" title={t("auth_files.account_on_hold_hint")}>
+          <Badge variant="destructive" className="w-fit">
+            {t("auth_files.status_account_on_hold")}
           </Badge>
           <span className="text-xs text-muted-foreground">{t("auth_files.status_disabled")}</span>
         </span>
@@ -401,6 +411,7 @@ export function DetailsDialog({ target, onClose }: { target: AuthFile; onClose: 
   const appealUrl = text(target.tos_appeal_url);
   const safeAppealUrl = /^https?:\/\//i.test(appealUrl) ? appealUrl : "";
   const isTosViolation = target.status_message === "tos_violation" || Boolean(safeAppealUrl);
+  const accountOnHold = isAccountOnHold(target);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
@@ -437,13 +448,27 @@ export function DetailsDialog({ target, onClose }: { target: AuthFile; onClose: 
                 <p className="font-mono">{target.project_id}</p>
               </div>
             )}
+            {target.organization_type && (
+              <div>
+                <span className="text-muted-foreground">{t("auth_files.organization_type")}</span>
+                <p className="font-mono">{target.organization_type}</p>
+              </div>
+            )}
+            {target.rate_limit_tier && (
+              <div>
+                <span className="text-muted-foreground">{t("auth_files.rate_limit_tier")}</span>
+                <p className="font-mono">{target.rate_limit_tier}</p>
+              </div>
+            )}
             <div>
               <span className="text-muted-foreground">{t("auth_files.status_label")}</span>
               <p className="font-medium">
                 {state === "disabled"
                   ? isTosViolation
                     ? `${t("auth_files.status_disabled")} (${t("auth_files.status_tos_violation")})`
-                    : t("auth_files.status_disabled")
+                    : accountOnHold
+                      ? `${t("auth_files.status_disabled")} (${t("auth_files.status_account_on_hold")})`
+                      : t("auth_files.status_disabled")
                   : state === "sign_in"
                     ? t("auth_files.status_sign_in")
                     : state === "cooldown"
@@ -480,6 +505,13 @@ export function DetailsDialog({ target, onClose }: { target: AuthFile; onClose: 
                   <ExternalLink className="size-3" />
                 </a>
               )}
+            </div>
+          )}
+
+          {accountOnHold && (
+            <div className="grid gap-1 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+              <span className="font-medium text-destructive">{t("auth_files.status_account_on_hold")}</span>
+              <p className="text-muted-foreground">{t("auth_files.account_on_hold_hint")}</p>
             </div>
           )}
 

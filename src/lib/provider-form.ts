@@ -13,6 +13,8 @@ export type Kind = {
   cloak?: boolean;
   /** 键级支持 native-tool-search(Claude 渠道) */
   nativeToolSearch?: boolean;
+  /** 分组级支持 allow-vertex-signatures(Gemini / Interactions 渠道) */
+  allowVertexSignatures?: boolean;
   /**
    * 只有键级 proxy-url,没有分组级。
    * openai-compatibility 的 Go 结构体没有分组代理字段,分组级写进去会被静默丢弃。
@@ -21,7 +23,7 @@ export type Kind = {
 };
 
 export const KINDS: Kind[] = [
-  { endpoint: "gemini", label: "Gemini" },
+  { endpoint: "gemini", label: "Gemini", allowVertexSignatures: true },
   { endpoint: "claude", label: "Claude", cloak: true, nativeToolSearch: true },
   { endpoint: "codex", label: "Codex", baseUrlRequired: true, websockets: true },
   {
@@ -35,7 +37,7 @@ export const KINDS: Kind[] = [
   { endpoint: "vertex", label: "Vertex" },
   { endpoint: "xai", label: "xAI", baseUrlRequired: true, websockets: true },
   { endpoint: "meta", label: "Meta" },
-  { endpoint: "interactions", label: "Interactions" },
+  { endpoint: "interactions", label: "Interactions", allowVertexSignatures: true },
 ];
 
 // /observability/usage/api-keys 的分组名:OpenAI 兼容按名称(小写),interactions 用运行时 provider 名
@@ -49,7 +51,7 @@ export type ProviderKey = {
   weight?: number;
   "proxy-url"?: string;
   websockets?: boolean;
-  cloak?: { mode?: string } & Json;
+  cloak?: { mode?: string; entrypoint?: string; "cache-ttl"?: string } & Json;
   "native-tool-search"?: boolean;
   "connection-pool"?: Json;
 };
@@ -62,6 +64,8 @@ export type KeyRow = {
   "proxy-url": string;
   websockets: boolean;
   cloakMode: string;
+  cloakEntrypoint: string;
+  cloakCacheTtl: string;
   nativeToolSearch: boolean;
   // 三态:空串表示沿用分组连接池设置
   connectionPool: "" | "true" | "false";
@@ -83,6 +87,8 @@ export type Form = {
   // 仅 Vertex 兼容渠道:三态 OpenAPI 路由与可选 location
   openapi: "" | "true" | "false";
   openapiLocation: string;
+  // 仅 Gemini / Interactions 渠道:保留 Vertex bare-Tink 思考签名
+  allowVertexSignatures: boolean;
   // 分组级连接池;开启后各键可单独关闭
   connectionPool: boolean;
   connectionPoolIdle: string;
@@ -91,8 +97,10 @@ export type Form = {
 
 export type Model = { name: string; alias?: string } & Json;
 
-// 按渠道可选的键级 cloak.mode,空串表示继承
+// 按渠道可选的键级 cloak 参数,空串表示继承
 export const CLOAK_MODES = ["", "auto", "always", "never", "uncloak"] as const;
+export const CLOAK_ENTRYPOINTS = ["", "cli", "sdk-cli"] as const;
+export const CLOAK_CACHE_TTLS = ["", "5m", "1h"] as const;
 
 export function newKeyRow(): KeyRow {
   return {
@@ -102,6 +110,8 @@ export function newKeyRow(): KeyRow {
     "proxy-url": "",
     websockets: false,
     cloakMode: "",
+    cloakEntrypoint: "",
+    cloakCacheTtl: "",
     nativeToolSearch: false,
     connectionPool: "",
   };
@@ -335,6 +345,8 @@ export function toForm(item: Json): Form {
       "proxy-url": str(k["proxy-url"]),
       websockets: k.websockets === true,
       cloakMode: str(k.cloak?.mode),
+      cloakEntrypoint: str(k.cloak?.entrypoint),
+      cloakCacheTtl: str(k.cloak?.["cache-ttl"]),
       nativeToolSearch: k["native-tool-search"] === true,
       // 空块同样是显式开启
       connectionPool: k["connection-pool"] ? (k["connection-pool"].enabled === false ? "false" : "true") : "",
@@ -354,6 +366,7 @@ export function toForm(item: Json): Form {
     requestRetry: item["request-retry"] === undefined ? "" : str(item["request-retry"]),
     openapi: item.openapi === true ? "true" : item.openapi === false ? "false" : "",
     openapiLocation: str(item["openapi-location"]),
+    allowVertexSignatures: item["allow-vertex-signatures"] === true,
     // 空块也是显式开启,只有 enabled: false 视为关闭
     connectionPool: hasConnectionPool && connectionPool.enabled !== false,
     connectionPoolIdle: str(connectionPool["idle-conn-timeout"]),
@@ -377,6 +390,10 @@ function applyKeyRow(kind: Kind, row: KeyRow, previous: Json | undefined): Json 
     const cloak: Json = { ...((entry.cloak as Json | undefined) ?? {}) };
     if (row.cloakMode) cloak.mode = row.cloakMode;
     else delete cloak.mode;
+    if (row.cloakEntrypoint) cloak.entrypoint = row.cloakEntrypoint;
+    else delete cloak.entrypoint;
+    if (row.cloakCacheTtl) cloak["cache-ttl"] = row.cloakCacheTtl;
+    else delete cloak["cache-ttl"];
     if (Object.keys(cloak).length) entry.cloak = cloak;
     else delete entry.cloak;
   }
@@ -427,6 +444,9 @@ export function fromForm(kind: Kind, form: Form, original: Json): Json {
   if (kind.endpoint === "vertex") {
     set("openapi", form.openapi ? form.openapi === "true" : undefined);
     set("openapi-location", form.openapiLocation.trim());
+  }
+  if (kind.allowVertexSignatures) {
+    set("allow-vertex-signatures", form.allowVertexSignatures ? true : undefined);
   }
   if (form.connectionPool) {
     const pool: Json = { enabled: true };

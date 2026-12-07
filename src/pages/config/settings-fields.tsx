@@ -31,6 +31,12 @@ import {
 // 输入框里的文本转成写入值,非法返回 undefined
 export function parseValue(type: Setting["type"], text: string): unknown {
   if (type === "int") return /^-?\d+$/.test(text.trim()) ? Number(text) : undefined;
+  if (type === "float") {
+    const trimmed = text.trim();
+    if (!/^-?\d+(\.\d+)?$/.test(trimmed)) return undefined;
+    const n = Number(trimmed);
+    return Number.isFinite(n) ? n : undefined;
+  }
   if (type === "list")
     return text
       .split("\n")
@@ -114,12 +120,19 @@ export function SettingField({ setting }: { setting: Setting }) {
       />
     );
   } else if (setting.type === "select") {
+    const hasEmptyOption = setting.options?.includes("") ?? false;
     const options = setting.options?.map((option) => ({
       value: option,
-      label: t(`config.fields.${setting.endpoint}.options.${option}` as never),
+      label: t(`config.fields.${setting.endpoint}.options.${option === "" ? "default" : option}` as never),
     }));
     control = (
-      <Select items={options} value={text || null} onValueChange={(val) => val && setValue(setting, val)}>
+      <Select
+        items={options}
+        value={hasEmptyOption ? text : text || null}
+        onValueChange={(val) => {
+          if (val !== null && (hasEmptyOption || val !== "")) setValue(setting, val);
+        }}
+      >
         <SelectTrigger id={id} aria-labelledby={labelId} className="min-w-44 w-auto max-w-xs sm:max-w-sm">
           <SelectValue />
         </SelectTrigger>
@@ -233,16 +246,17 @@ export function SettingField({ setting }: { setting: Setting }) {
     );
   } else {
     const isInt = setting.type === "int";
+    const isFloat = setting.type === "float";
     control = (
       <div className="flex items-center gap-1.5 w-full sm:w-80">
         <Input
           id={id}
           aria-labelledby={labelId}
           value={text}
-          inputMode={isInt ? "numeric" : undefined}
+          inputMode={isInt ? "numeric" : isFloat ? "decimal" : undefined}
           onChange={(e) => setValue(setting, e.target.value)}
           aria-invalid={invalid}
-          className={`flex-1 text-xs ${isInt ? "font-mono" : ""}`}
+          className={`flex-1 text-xs ${isInt || isFloat ? "font-mono" : ""}`}
         />
         {text && setting.type === "text" && (
           <Button

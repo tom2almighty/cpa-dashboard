@@ -9,7 +9,7 @@ import { api, configQuery } from "@/lib/api";
 import { accountName, useCredentials } from "@/lib/credentials";
 import { formatDateTime, formatInteger } from "@/lib/format";
 import { type Json, KINDS, list } from "@/lib/provider-form";
-import { type AuthFile, authState, authUsable } from "@/lib/types";
+import { type AuthFile, authState, authUsable, isAccountOnHold } from "@/lib/types";
 
 type InFlight = {
   in_flight: number;
@@ -20,6 +20,7 @@ type InFlight = {
 // refreshing、pending 是正常的中间状态,不算需要处理
 function needsAttention(f: AuthFile): boolean {
   if (f.disabled && (f.status_message === "tos_violation" || Boolean(f.tos_appeal_url))) return true;
+  if (isAccountOnHold(f)) return true;
   const state = authState(f);
   return state === "cooldown" || state === "error" || state === "sign_in";
 }
@@ -198,11 +199,13 @@ export function StatusPage() {
                       <Badge variant="destructive">
                         {f.disabled && (f.status_message === "tos_violation" || f.tos_appeal_url)
                           ? t("auth_files.status_tos_violation")
-                          : authState(f) === "sign_in"
-                            ? t("auth_files.status_sign_in")
-                            : authState(f) === "cooldown"
-                              ? t("overview.cooldown")
-                              : t("auth_files.status_auth_error")}
+                          : isAccountOnHold(f)
+                            ? t("auth_files.status_account_on_hold")
+                            : authState(f) === "sign_in"
+                              ? t("auth_files.status_sign_in")
+                              : authState(f) === "cooldown"
+                                ? t("overview.cooldown")
+                                : t("auth_files.status_auth_error")}
                       </Badge>
                     </div>
                     {f.status_message && (

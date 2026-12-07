@@ -10,8 +10,34 @@ export type CredentialsResponse = {
 
 export const CREDENTIALS_KEY = ["cpa", "credentials"] as const;
 
+export type SessionAffinityReleaseResponse = {
+  status: string;
+  removed: number;
+  cache_removed?: number;
+  lcp_removed?: number;
+  active: boolean;
+  auth_index?: string;
+  session_id?: string;
+};
+
 export function credentialTarget(file: AuthFile) {
   return file.auth_index ? { auth_index: file.auth_index } : { name: file.name };
+}
+
+export function releaseCredentialSessionAffinity(file: AuthFile) {
+  const param = file.auth_index
+    ? `auth_index=${encodeURIComponent(file.auth_index)}`
+    : `name=${encodeURIComponent(file.name)}`;
+  return api<SessionAffinityReleaseResponse>(`/v8/management/routing/session-affinity?${param}`, {
+    method: "DELETE",
+  });
+}
+
+export function releaseSessionAffinityById(sessionId: string) {
+  return api<SessionAffinityReleaseResponse>(
+    `/v8/management/routing/session-affinity?session_id=${encodeURIComponent(sessionId.trim())}`,
+    { method: "DELETE" },
+  );
 }
 
 export function verifyCredential(file: AuthFile, model: string) {

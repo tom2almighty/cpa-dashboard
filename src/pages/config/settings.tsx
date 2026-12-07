@@ -32,6 +32,7 @@ export type Setting = {
   type:
     | "bool"
     | "int"
+    | "float"
     | "text"
     | "password"
     | "select"
@@ -157,6 +158,15 @@ export const GROUPS: ConfigGroup[] = [
         items: [
           { endpoint: "server/kv-store/disabled", type: "bool" },
           { endpoint: "server/kv-store/path", type: "text" },
+          { endpoint: "server/kv-store/thought-signature-ttl", type: "text", fallback: "168h" },
+          {
+            endpoint: "server/kv-store/sync-mode",
+            type: "select",
+            options: ["sync", "batch", "periodic"],
+            fallback: "sync",
+          },
+          { endpoint: "server/kv-store/sync-interval", type: "text", fallback: "5s" },
+          { endpoint: "server/kv-store/ttl-refresh-threshold", type: "float", fallback: "0" },
         ],
       },
       {
@@ -209,6 +219,7 @@ export const GROUPS: ConfigGroup[] = [
             options: ["any", "quota", "never"],
             fallback: "any",
           },
+          { endpoint: "routing/session-affinity-rebind-on-models", type: "list" },
           { endpoint: "routing/session-affinity-ttl", type: "text", fallback: "1h" },
           { endpoint: "routing/force-model-prefix", type: "bool" },
         ],
@@ -296,6 +307,20 @@ export const GROUPS: ConfigGroup[] = [
           { endpoint: "upstream/claude/tool-search", type: "bool" },
           { endpoint: "upstream/claude/server-side-fallback", type: "bool" },
           { endpoint: "upstream/claude/disable-claude-cloak-mode", type: "bool" },
+          {
+            endpoint: "upstream/claude/cloak/entrypoint",
+            type: "select",
+            options: ["cli", "sdk-cli"],
+            fallback: "cli",
+          },
+          { endpoint: "upstream/claude/cloak/system-prompt-prefix", type: "text" },
+          { endpoint: "upstream/claude/cloak/system-prompt-prefix-file", type: "text" },
+          {
+            endpoint: "upstream/claude/cloak/cache-ttl",
+            type: "select",
+            options: ["", "5m", "1h"],
+            fallback: "",
+          },
           { endpoint: "upstream/claude/disable-cloaking-model-list", type: "bool" },
           { endpoint: "upstream/claude/header-defaults/user-agent", type: "text" },
           { endpoint: "upstream/claude/header-defaults/package-version", type: "text" },
@@ -392,12 +417,25 @@ export const GROUPS: ConfigGroup[] = [
             fallback: "v1internal",
           },
           { endpoint: "oauth/providers/antigravity/skip-refresh-on-tos-violation", type: "bool", fallback: false },
+          {
+            endpoint: "oauth/providers/antigravity/refresh-mode",
+            type: "select",
+            options: ["proactive", "lazy"],
+            fallback: "proactive",
+          },
+          { endpoint: "oauth/providers/antigravity/refresh-lead", type: "text" },
+          { endpoint: "oauth/providers/antigravity/gzip-request-min-bytes", type: "int", fallback: "-1" },
+          { endpoint: "oauth/providers/antigravity/preserve-stream-usage-metadata", type: "bool", fallback: false },
+          { endpoint: "oauth/providers/antigravity/user-agent-platform", type: "text" },
+          { endpoint: "oauth/providers/antigravity/strict-hub-envelope", type: "bool", fallback: false },
           { endpoint: "oauth/providers/antigravity/signature-cache-enabled", type: "bool", fallback: true },
           { endpoint: "oauth/providers/antigravity/signature-bypass-strict", type: "bool" },
           { endpoint: "oauth/providers/antigravity/sensitive-words", type: "list" },
           { endpoint: "oauth/providers/antigravity/sensitive-words-replace", type: "string-map" },
           { endpoint: "oauth/providers/antigravity/sensitive-patterns-replace", type: "pattern-rules" },
           { endpoint: "oauth/providers/antigravity/connection-pool/enabled", type: "bool" },
+          { endpoint: "oauth/providers/antigravity/connection-pool/reuse-within-turn", type: "bool", fallback: false },
+          { endpoint: "oauth/providers/antigravity/connection-pool/share-with-probes", type: "bool", fallback: false },
           { endpoint: "oauth/providers/antigravity/connection-pool/idle-conn-timeout", type: "text", fallback: "30s" },
           {
             endpoint: "oauth/providers/antigravity/connection-pool/max-idle-conns-per-host",
@@ -409,6 +447,7 @@ export const GROUPS: ConfigGroup[] = [
       {
         id: "devin",
         items: [
+          { endpoint: "oauth/providers/devin/model-level-cooling", type: "bool", fallback: false },
           { endpoint: "oauth/providers/devin/sensitive-words", type: "list" },
           { endpoint: "oauth/providers/devin/sensitive-words-replace", type: "string-map" },
           { endpoint: "oauth/providers/devin/sensitive-patterns-replace", type: "pattern-rules" },

@@ -52,6 +52,9 @@ export type AuthFile = {
   siwc_status?: "off" | "valid" | "invalid";
   siwc_bound?: boolean;
   siwc_expires_at?: string;
+  // 仅 claude OAuth 凭据返回的订阅层级信息(v8)
+  organization_type?: string;
+  rate_limit_tier?: string;
   success?: number;
   failed?: number;
   recent_requests?: RecentBucket[];
@@ -62,6 +65,10 @@ export type AuthFile = {
   last_refresh?: string;
   updated_at?: string;
 };
+
+export function isAccountOnHold(f: AuthFile): boolean {
+  return Boolean(f.disabled && (f.status_message === "account_on_hold" || f.refresh_error?.code === "account_on_hold"));
+}
 
 // 冷却只看 cooldowns;unavailable 但没有冷却记录的是 401、令牌过期等认证错误
 export function authState(f: AuthFile): "disabled" | "sign_in" | "cooldown" | "error" | "ok" {

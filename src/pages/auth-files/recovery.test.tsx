@@ -51,3 +51,22 @@ test("resolves GitHub Copilot as a built-in OAuth provider for targeted recovery
     hintKey: "oauth.hints.copilot",
   });
 });
+
+test("renders account_on_hold status badge for disabled Claude credentials", async () => {
+  await i18n.changeLanguage("en");
+  const html = renderToStaticMarkup(
+    <StatusCell
+      file={{
+        id: "claude-hold",
+        name: "claude-hold.json",
+        provider: "claude",
+        disabled: true,
+        status: "disabled",
+        status_message: "account_on_hold",
+        refresh_error: { code: "account_on_hold", message: "account_on_hold", http_status: 400 },
+      }}
+    />,
+  );
+  expect(html).toContain("Account on hold");
+  expect(html).toContain("Disabled");
+});

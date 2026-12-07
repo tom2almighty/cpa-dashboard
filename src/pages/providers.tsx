@@ -40,6 +40,8 @@ import i18n from "@/i18n";
 import { useI18n } from "@/i18n/context";
 import { api, CONFIG_KEY, configPath, configQuery, errorText, orNotFound } from "@/lib/api";
 import {
+  CLOAK_CACHE_TTLS,
+  CLOAK_ENTRYPOINTS,
   CLOAK_MODES,
   type FetchedModel,
   type Form,
@@ -431,29 +433,88 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
               </div>
             )}
             {kind.cloak && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span>{t("providers.cloak_mode")}</span>
-                <Select
-                  items={CLOAK_MODES.map((mode) => ({
-                    value: mode,
-                    label: mode ? t(`providers.cloak_${mode}`) : t("providers.cloak_inherit"),
-                  }))}
-                  value={row.cloakMode || null}
-                  onValueChange={(value) => setRow(index, { cloakMode: value ?? "" })}
-                >
-                  <SelectTrigger className="h-7 w-28 text-xs" aria-label={t("providers.cloak_named", { n: index + 1 })}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">{t("providers.cloak_inherit")}</SelectItem>
-                    {CLOAK_MODES.filter(Boolean).map((mode) => (
-                      <SelectItem key={mode} value={mode}>
-                        {t(`providers.cloak_${mode}` as never)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>{t("providers.cloak_mode")}</span>
+                  <Select
+                    items={CLOAK_MODES.map((mode) => ({
+                      value: mode,
+                      label: mode ? t(`providers.cloak_${mode}`) : t("providers.cloak_inherit"),
+                    }))}
+                    value={row.cloakMode || null}
+                    onValueChange={(value) => setRow(index, { cloakMode: value ?? "" })}
+                  >
+                    <SelectTrigger
+                      className="h-7 w-28 text-xs"
+                      aria-label={t("providers.cloak_named", { n: index + 1 })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">{t("providers.cloak_inherit")}</SelectItem>
+                      {CLOAK_MODES.filter(Boolean).map((mode) => (
+                        <SelectItem key={mode} value={mode}>
+                          {t(`providers.cloak_${mode}` as never)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>{t("providers.cloak_entrypoint")}</span>
+                  <Select
+                    items={CLOAK_ENTRYPOINTS.map((ep) => ({
+                      value: ep,
+                      label: ep
+                        ? t(`providers.cloak_entrypoint_${ep.replace(/-/g, "_")}` as never)
+                        : t("providers.cloak_inherit"),
+                    }))}
+                    value={row.cloakEntrypoint || null}
+                    onValueChange={(value) => setRow(index, { cloakEntrypoint: value ?? "" })}
+                  >
+                    <SelectTrigger
+                      className="h-7 w-28 text-xs"
+                      aria-label={t("providers.cloak_entrypoint_named", { n: index + 1 })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">{t("providers.cloak_inherit")}</SelectItem>
+                      {CLOAK_ENTRYPOINTS.filter(Boolean).map((ep) => (
+                        <SelectItem key={ep} value={ep}>
+                          {t(`providers.cloak_entrypoint_${ep.replace(/-/g, "_")}` as never)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>{t("providers.cloak_cache_ttl")}</span>
+                  <Select
+                    items={CLOAK_CACHE_TTLS.map((ttl) => ({
+                      value: ttl,
+                      label: ttl ? t(`providers.cloak_cache_ttl_${ttl}` as never) : t("providers.cloak_inherit"),
+                    }))}
+                    value={row.cloakCacheTtl || null}
+                    onValueChange={(value) => setRow(index, { cloakCacheTtl: value ?? "" })}
+                  >
+                    <SelectTrigger
+                      className="h-7 w-24 text-xs"
+                      aria-label={t("providers.cloak_cache_ttl_named", { n: index + 1 })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">{t("providers.cloak_inherit")}</SelectItem>
+                      {CLOAK_CACHE_TTLS.filter(Boolean).map((ttl) => (
+                        <SelectItem key={ttl} value={ttl}>
+                          {t(`providers.cloak_cache_ttl_${ttl}` as never)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -687,6 +748,19 @@ function EditDialog({
                     </Field>
                   </div>
                 )}
+                {kind.allowVertexSignatures && (
+                  <div className="flex items-start justify-between gap-3 rounded-md border p-3">
+                    <div className="grid gap-1">
+                      <Label htmlFor={`${p}-vertex-sig`}>{t("providers.allow_vertex_signatures")}</Label>
+                      <p className="text-xs text-muted-foreground">{t("providers.allow_vertex_signatures_hint")}</p>
+                    </div>
+                    <Switch
+                      id={`${p}-vertex-sig`}
+                      checked={form.allowVertexSignatures}
+                      onCheckedChange={(checked) => update({ allowVertexSignatures: checked })}
+                    />
+                  </div>
+                )}
                 {!kind.openai && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field
@@ -726,6 +800,19 @@ function EditDialog({
                         onChange={(e) => update({ requestRetry: e.target.value })}
                       />
                     </Field>
+                  </div>
+                )}
+                {kind.allowVertexSignatures && (
+                  <div className="flex items-start justify-between gap-3 rounded-md border p-3">
+                    <div className="grid gap-1">
+                      <Label htmlFor={`${p}-vertex-sig`}>{t("providers.allow_vertex_signatures")}</Label>
+                      <p className="text-xs text-muted-foreground">{t("providers.allow_vertex_signatures_hint")}</p>
+                    </div>
+                    <Switch
+                      id={`${p}-vertex-sig`}
+                      checked={form.allowVertexSignatures}
+                      onCheckedChange={(checked) => update({ allowVertexSignatures: checked })}
+                    />
                   </div>
                 )}
                 {!kind.openai && (

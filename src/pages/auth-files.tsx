@@ -15,6 +15,7 @@ import {
   Search,
   ShieldCheck,
   Trash2,
+  Unlink,
   Upload,
   X,
 } from "lucide-react";
@@ -52,7 +53,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import i18n from "@/i18n";
 import { useI18n } from "@/i18n/context";
 import { api, download, errorText, fetchBlob, saveBlob } from "@/lib/api";
-import { accountName, CREDENTIALS_KEY, useCredentials } from "@/lib/credentials";
+import { accountName, CREDENTIALS_KEY, releaseCredentialSessionAffinity, useCredentials } from "@/lib/credentials";
 import { formatInteger, formatRelative } from "@/lib/format";
 import { showErrorToast } from "@/lib/toast";
 import { type AuthFile, authState } from "@/lib/types";
@@ -198,6 +199,19 @@ export function AuthFilesPage() {
     },
     onSettled: refresh,
     meta: { quiet: true },
+  });
+
+  const releaseAffinity = useMutation({
+    mutationFn: (f: AuthFile) => releaseCredentialSessionAffinity(f),
+    onSuccess: (res, f) => {
+      if (!res.active) {
+        toast.info(t("auth_files.session_affinity_inactive"));
+      } else if (res.removed === 0) {
+        toast.info(t("auth_files.session_affinity_none", { name: accountName(f) }));
+      } else {
+        toast.success(t("auth_files.session_affinity_released", { name: accountName(f), count: res.removed }));
+      }
+    },
   });
 
   // 状态没有批量接口,并发逐个设置
@@ -617,6 +631,15 @@ export function AuthFilesPage() {
                             <DropdownMenuItem onClick={() => resetQuota.mutate(f)}>
                               <RotateCcw />
                               {t("auth_files.cooldown_reset")}
+                            </DropdownMenuItem>
+                          )}
+                          {(f.auth_index || f.name) && (
+                            <DropdownMenuItem
+                              disabled={releaseAffinity.isPending}
+                              onClick={() => releaseAffinity.mutate(f)}
+                            >
+                              <Unlink />
+                              {t("auth_files.release_session_affinity")}
                             </DropdownMenuItem>
                           )}
                           {!f.runtime_only && (

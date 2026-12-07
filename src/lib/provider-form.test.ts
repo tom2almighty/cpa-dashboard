@@ -20,13 +20,24 @@ function kindOf(endpoint: string) {
   return kind;
 }
 const claude = kindOf("claude");
+const gemini = kindOf("gemini");
+const interactions = kindOf("interactions");
 const openai = kindOf("openai-compatibility");
 const codex = kindOf("codex");
 const vertex = kindOf("vertex");
 
 // 表格行:只覆盖需要的列,其余保持默认
 const rows = (
-  ...items: { key: string; weight?: string; proxy?: string; ws?: boolean; cloak?: string; nativeToolSearch?: boolean }[]
+  ...items: {
+    key: string;
+    weight?: string;
+    proxy?: string;
+    ws?: boolean;
+    cloak?: string;
+    cloakEntrypoint?: string;
+    cloakCacheTtl?: string;
+    nativeToolSearch?: boolean;
+  }[]
 ) =>
   items.map((item) => ({
     ...newKeyRow(),
@@ -35,6 +46,8 @@ const rows = (
     "proxy-url": item.proxy ?? "",
     websockets: item.ws ?? false,
     cloakMode: item.cloak ?? "",
+    cloakEntrypoint: item.cloakEntrypoint ?? "",
+    cloakCacheTtl: item.cloakCacheTtl ?? "",
     nativeToolSearch: item.nativeToolSearch ?? false,
   }));
 
@@ -107,16 +120,46 @@ test("键级 WebSocket 与 cloak.mode 按行写入,未选择的渠道不写", ()
   const off = fromForm(codex, { ...toForm(original), keys: rows({ key: "k1" }, { key: "k2" }) }, original);
   expect(off.keys).toEqual([{ "api-key": "k1" }, { "api-key": "k2" }]);
 
-  // claude 键上有其它 cloak 字段时只改 mode,保留 strict-mode
-  const claudeOriginal = { keys: [{ "api-key": "k1", cloak: { "strict-mode": true } }] };
+  // claude 键上有其它 cloak 字段时只改 mode/entrypoint/cache-ttl,保留 strict-mode 等未编辑字段
+  const claudeOriginal = {
+    keys: [{ "api-key": "k1", cloak: { "strict-mode": false, "system-prompt-prefix": "extra" } }],
+  };
   const withCloak = fromForm(
     claude,
-    { ...toForm(claudeOriginal), keys: rows({ key: "k1", cloak: "never" }) },
+    {
+      ...toForm(claudeOriginal),
+      keys: rows({ key: "k1", cloak: "never", cloakEntrypoint: "sdk-cli", cloakCacheTtl: "5m" }),
+    },
     claudeOriginal,
   );
-  expect(withCloak.keys).toEqual([{ "api-key": "k1", cloak: { "strict-mode": true, mode: "never" } }]);
+  expect(withCloak.keys).toEqual([
+    {
+      "api-key": "k1",
+      cloak: {
+        "strict-mode": false,
+        "system-prompt-prefix": "extra",
+        mode: "never",
+        entrypoint: "sdk-cli",
+        "cache-ttl": "5m",
+      },
+    },
+  ]);
   const cleared = fromForm(claude, { ...toForm(claudeOriginal), keys: rows({ key: "k1" }) }, claudeOriginal);
-  expect(cleared.keys).toEqual([{ "api-key": "k1", cloak: { "strict-mode": true } }]);
+  expect(cleared.keys).toEqual([{ "api-key": "k1", cloak: { "strict-mode": false, "system-prompt-prefix": "extra" } }]);
+});
+
+test("Gemini 与 Interactions 读写 allow-vertex-signatures,其它渠道忽略", () => {
+  const base = { keys: [{ "api-key": "k" }] };
+  for (const kind of [gemini, interactions]) {
+    const enabled = fromForm(kind, { ...toForm(base), allowVertexSignatures: true }, base);
+    expect(enabled["allow-vertex-signatures"]).toBe(true);
+    expect(toForm(enabled).allowVertexSignatures).toBe(true);
+    const cleared = fromForm(kind, { ...toForm(enabled), allowVertexSignatures: false }, enabled);
+    expect(cleared["allow-vertex-signatures"]).toBeUndefined();
+  }
+  expect(
+    fromForm(claude, { ...toForm(base), allowVertexSignatures: true }, base)["allow-vertex-signatures"],
+  ).toBeUndefined();
 });
 
 test("Claude 键级 native-tool-search 开关写入与回退", () => {

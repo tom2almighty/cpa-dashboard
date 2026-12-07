@@ -295,7 +295,8 @@
       "expired_sign_in_required": "令牌已过期，需要重新登录",
       "retry_scheduled": "已安排续期重试",
       "awaiting_first_renewal": "等待首次自动续期",
-      "renewal_verified": "自动续期已验证"
+      "renewal_verified": "自动续期已验证",
+      "disabled": "已停用"
     },
     "recovery_stages": {
       "sign_in_required": "需要重新登录",
@@ -311,7 +312,15 @@
     "verify_incomplete": "请求结束，但凭据尚未通过推理验证",
     "status_tos_violation": "TOS 违规封禁",
     "tos_violation_hint": "该凭据因上游返回 403 TOS_VIOLATION 被 CPA 自动停用，申诉恢复后可手动重新启用。",
-    "tos_appeal_default": "打开申诉链接"
+    "tos_appeal_default": "打开申诉链接",
+    "status_account_on_hold": "账号受限停用",
+    "account_on_hold_hint": "该 Claude 凭据因 OAuth 刷新返回 account_on_hold 被 CPA 自动停用，请检查账号状态后再重新登录或启用。",
+    "organization_type": "组织类型：",
+    "rate_limit_tier": "速率等级：",
+    "release_session_affinity": "释放会话绑定",
+    "session_affinity_released": "已释放 {{name}} 的 {{count}} 条会话绑定",
+    "session_affinity_none": "{{name}} 当前没有活跃的会话绑定",
+    "session_affinity_inactive": "当前未开启会话绑定 (routing.session-affinity)"
   },
   "oauth": {
     "title": "OAuth 登录",
@@ -424,6 +433,16 @@
     "cloak_always": "always",
     "cloak_never": "never",
     "cloak_uncloak": "uncloak",
+    "cloak_entrypoint": "伪装入口",
+    "cloak_entrypoint_cli": "cli",
+    "cloak_entrypoint_sdk_cli": "sdk-cli",
+    "cloak_entrypoint_named": "第 {{n}} 个密钥的伪装入口",
+    "cloak_cache_ttl": "缓存 TTL",
+    "cloak_cache_ttl_5m": "5m",
+    "cloak_cache_ttl_1h": "1h",
+    "cloak_cache_ttl_named": "第 {{n}} 个密钥的缓存 TTL",
+    "allow_vertex_signatures": "保留 Vertex 思考签名",
+    "allow_vertex_signatures_hint": "面向基于 Vertex AI 的 AI Studio 协议中转：保留原始 Vertex bare-Tink 思考签名，不替换为绕过哨兵值",
     "inherit": "继承",
     "disabled": "关闭",
     "disable_cooling": "禁用冷却",
@@ -1549,6 +1568,96 @@
       "oauth/providers/codex/signin-with-chatgpt-identifier": {
         "label": "Sign in with ChatGPT 标识",
         "hint": "Codex SIWC 登录与 API 请求使用的 agent_name_hint 与 User-Agent 前缀，默认 CLIProxyAPI"
+      },
+      "server/kv-store/thought-signature-ttl": {
+        "label": "思考签名缓存 TTL",
+        "hint": "全局思考签名与 Antigravity 归属租约缓存有效期（整秒精度 Go 时长，至少 1s，默认 168h）；同时作用于持久化 KV 与内存回退"
+      },
+      "server/kv-store/sync-mode": {
+        "label": "KV 磁盘同步模式",
+        "hint": "本地 bbolt 写入落盘策略：sync 每次写入单独 fsync；batch 并发合并 fsync；periodic 周期性后台同步（性能最高但异常断电可能需重建 kv.db）。Home 模式下忽略",
+        "options": {
+          "sync": "每次同步 (sync)",
+          "batch": "批量合并 (batch)",
+          "periodic": "周期同步 (periodic)"
+        }
+      },
+      "server/kv-store/sync-interval": {
+        "label": "KV 周期同步间隔",
+        "hint": "sync-mode 为 periodic 时的 db.Sync 间隔（Go 时长，至少 100ms，默认 5s）"
+      },
+      "server/kv-store/ttl-refresh-threshold": {
+        "label": "KV 滑动续期阈值",
+        "hint": "剩余 TTL 仍高于该比例时跳过本地 bbolt 冗余重写；范围 0（禁用，每次命中都续期）或 (0, 1)（如 0.5 表示剩余低于 50% 才写）"
+      },
+      "routing/session-affinity-rebind-on-models": {
+        "label": "禁止重绑的模型列表",
+        "hint": "始终采用 never 重绑策略的模型名（每行一个，忽略大小写与思考后缀），忽略全局 session-affinity-rebind-on 设置；session-affinity 关闭时忽略"
+      },
+      "upstream/claude/cloak/entrypoint": {
+        "label": "Claude 伪装默认入口",
+        "hint": "全局伪装风味：cli（默认，交互式 CLI）或 sdk-cli（非交互 claude -p / Agent SDK CLI），统一切换身份文本、cc_entrypoint、User-Agent 后缀与 Beta 头",
+        "options": {
+          "cli": "交互式 CLI (cli)",
+          "sdk-cli": "Agent SDK CLI (sdk-cli)"
+        }
+      },
+      "upstream/claude/cloak/system-prompt-prefix": {
+        "label": "Claude 伪装系统提示前缀",
+        "hint": "在计费与身份块之后额外插入的顶层 system 文本（或文本块 JSON 数组），对 OAuth 与伪装 API Key 凭据均作默认值"
+      },
+      "upstream/claude/cloak/system-prompt-prefix-file": {
+        "label": "Claude 伪装系统提示前缀文件",
+        "hint": "当 system-prompt-prefix 为空时，从此文件路径读取额外顶层 system 文本"
+      },
+      "upstream/claude/cloak/cache-ttl": {
+        "label": "Claude 伪装默认缓存 TTL",
+        "hint": "伪装请求默认的 Prompt 缓存 TTL：留空按默认（OAuth/CLI 配置默认 1h），或显式指定 5m / 1h",
+        "options": {
+          "default": "默认（跟随配置）",
+          "5m": "5 分钟 (5m)",
+          "1h": "1 小时 (1h)"
+        }
+      },
+      "oauth/providers/antigravity/refresh-mode": {
+        "label": "Antigravity 令牌刷新模式",
+        "hint": "proactive（默认）在后台提前刷新；lazy 仅在请求触发时按需刷新，减少闲置令牌交换",
+        "options": {
+          "proactive": "主动后台刷新 (proactive)",
+          "lazy": "按需懒刷新 (lazy)"
+        }
+      },
+      "oauth/providers/antigravity/refresh-lead": {
+        "label": "Antigravity 提前刷新时长",
+        "hint": "令牌到期前提前刷新的时间窗口（Go 时长，例如 5m）；留空使用默认值"
+      },
+      "oauth/providers/antigravity/gzip-request-min-bytes": {
+        "label": "Antigravity 请求 Gzip 阈值（字节）",
+        "hint": "-1 表示禁用压缩；0 表示对所有生成请求体尝试 gzip；正整数为触发压缩的最小字节数"
+      },
+      "oauth/providers/antigravity/preserve-stream-usage-metadata": {
+        "label": "保留流式中间用量元数据",
+        "hint": "保留上游 SSE 中间帧携带的 usageMetadata 字段，默认关闭"
+      },
+      "oauth/providers/antigravity/user-agent-platform": {
+        "label": "Antigravity UA 平台标识",
+        "hint": "覆盖 User-Agent 中的平台字段：host 或 Go OS/架构对（如 darwin/arm64、linux/amd64）"
+      },
+      "oauth/providers/antigravity/strict-hub-envelope": {
+        "label": "Antigravity 严格 Hub 封包",
+        "hint": "启用后为 Hub 请求生成按会话隔离的请求 ID"
+      },
+      "oauth/providers/antigravity/connection-pool/reuse-within-turn": {
+        "label": "Antigravity 轮次内连接复用",
+        "hint": "在同一请求轮次的多个阶段间复用单条连接，不启用跨轮次连接池"
+      },
+      "oauth/providers/antigravity/connection-pool/share-with-probes": {
+        "label": "Antigravity 探测共享连接池",
+        "hint": "开启连接池后，允许模型探测请求复用该凭据的连接池"
+      },
+      "oauth/providers/devin/model-level-cooling": {
+        "label": "Devin 按模型冷却",
+        "hint": "每日/每周额度耗尽时仅冷却所请求的模型，而非冷却整个凭据，使免费或未受限模型仍可继续服务"
       }
     }
   },
@@ -1703,6 +1812,15 @@
     "reload": "重新加载",
     "reload_title": "重新加载路由配置",
     "reload_desc": "将丢弃当前未保存的修改并从 CPA 重新读取。",
-    "disabled": "关闭"
+    "disabled": "关闭",
+    "release_session": "按会话 ID 释放绑定",
+    "release_session_title": "释放会话绑定",
+    "release_session_desc": "在不中断在途请求的前提下释放指定 session_id 的凭据绑定，后续请求将按当前优先级重新调度。",
+    "release_session_label": "会话 ID (session_id)",
+    "release_session_placeholder": "输入 X-Session-ID 或会话标识",
+    "release_session_confirm": "释放绑定",
+    "release_session_done": "已释放会话 {{id}} 的 {{count}} 条绑定",
+    "release_session_none": "会话 {{id}} 当前没有活跃绑定",
+    "release_session_inactive": "当前未开启会话绑定 (routing.session-affinity)"
   }
 }
