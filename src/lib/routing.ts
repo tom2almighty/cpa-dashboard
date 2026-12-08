@@ -38,7 +38,7 @@ export type RoutingMemberKind = "apiKey" | "compat" | "credential";
 export type RoutingMemberLocation =
   | { kind: "apiKey"; family: RoutingKeyFamily; groupIndex: number; keyIndex: number; apiKey: string }
   | { kind: "compat"; groupIndex: number; name: string }
-  | { kind: "credential"; target: string };
+  | { kind: "credential"; target: string; name: string; authIndex?: string };
 
 export type RoutingModelSource =
   | { type: "list"; models: string[] }
@@ -328,7 +328,12 @@ function credentialMember(file: AuthFile): RoutingMember | null {
     modelSource: { type: "credential", name },
     unavailable: file.unavailable === true,
     cooldowns: file.cooldowns ?? null,
-    location: { kind: "credential", target: file.id || name },
+    location: {
+      kind: "credential",
+      target: file.id || name,
+      name,
+      authIndex: readText(file.auth_index) || undefined,
+    },
   };
 }
 
@@ -444,6 +449,48 @@ export function canStepMember(tiers: readonly RoutingTier[], key: string, direct
   const isAlone = tiers[from].memberKeys.length === 1;
   if (direction === "up") return from > 0 || !isAlone;
   return from < tiers.length - 1 || !isAlone;
+}
+
+/** 整层与相邻层互换位置。 */
+export function swapTier(tiers: readonly RoutingTier[], tierId: string, direction: "up" | "down"): RoutingTier[] {
+  const from = tiers.findIndex((tier) => tier.id === tierId);
+  if (from < 0) return [...tiers];
+  const to = direction === "up" ? from - 1 : from + 1;
+  if (to < 0 || to >= tiers.length) return [...tiers];
+  const next = [...tiers];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}
+
+export function canSwapTier(
+  tiers: readonly RoutingTier[],
+  tierId: string,
+  direction: "up" | "down",
+  members: readonly RoutingMember[],
+): boolean {
+  const from = tiers.findIndex((tier) => tier.id === tierId);
+  if (from < 0) return false;
+  const to = direction === "up" ? from - 1 : from + 1;
+  if (to < 0 || to >= tiers.length) return false;
+  try {
+    assignPriorities(swapTier(tiers, tierId, direction), members);
+    return true;
+  } catch (error) {
+    if (error instanceof RoutingPriorityError) return false;
+    throw error;
+  }
+}
+
+export function canSplitMember(tiers: readonly RoutingTier[], key: string): boolean {
+  const from = tierIndexOf(tiers, key);
+  return from >= 0 && tiers[from].memberKeys.length > 1;
+}
+
+/** 把成员从多人层拆出，在当前层上方或下方新建一层。 */
+export function splitMember(tiers: readonly RoutingTier[], key: string, position: "above" | "below"): RoutingTier[] {
+  const from = tierIndexOf(tiers, key);
+  if (from < 0 || tiers[from].memberKeys.length <= 1) return [...tiers];
+  return moveMember(tiers, key, { kind: "gap", index: position === "above" ? from : from + 1 });
 }
 
 export class RoutingPriorityError extends Error {

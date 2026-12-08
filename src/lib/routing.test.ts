@@ -8,6 +8,8 @@ import {
   buildRoutingBoard,
   buildRoutingConfigPatch,
   buildRoutingPlan,
+  canSplitMember,
+  canSwapTier,
   credentialWrites,
   draftFromBoard,
   matchesExcludedRule,
@@ -15,6 +17,8 @@ import {
   RoutingConflictError,
   type RoutingModelCatalog,
   resolveRoute,
+  splitMember,
+  swapTier,
 } from "./routing";
 
 const raw = () => ({
@@ -257,4 +261,55 @@ test("applyRoutingPlan writes credentials by id before patching config", async (
   const plan = buildRoutingPlan(board, { ...draft, weights: { ...draft.weights, "cred:me.json": [8] } });
   expect(credentialWrites(board, plan)).toEqual([{ key: "cred:me.json", target: "auth-me", fields: { weight: 8 } }]);
   expect(typeof applyRoutingPlan).toBe("function");
+});
+
+test("credential location preserves name and optional authIndex", () => {
+  const board = buildRoutingBoard(raw(), [
+    credential({ id: "auth-1", name: "a.json", auth_index: "idx-a" }),
+    credential({ id: "auth-2", name: "b.json" }),
+  ]);
+  const first = board.members.find((member) => member.key === "cred:a.json");
+  const second = board.members.find((member) => member.key === "cred:b.json");
+  expect(first?.location).toEqual({ kind: "credential", target: "auth-1", name: "a.json", authIndex: "idx-a" });
+  expect(second?.location).toEqual({ kind: "credential", target: "auth-2", name: "b.json", authIndex: undefined });
+});
+
+test("swapTier exchanges adjacent tiers and respects locked priority bounds", () => {
+  const board = buildRoutingBoard(raw(), [
+    credential({ id: "lock-hi", name: "hi.json", runtime_only: true, priority: 21 }),
+    credential({ id: "lock-lo", name: "lo.json", runtime_only: true, priority: 20 }),
+  ]);
+  const draft = draftFromBoard(board);
+  const hiTier = draft.tiers.find((tier) => tier.memberKeys.includes("cred:hi.json"));
+  const loTier = draft.tiers.find((tier) => tier.memberKeys.includes("cred:lo.json"));
+  const backupTier = draft.tiers.find((tier) => tier.memberKeys.some((key) => key.includes("codex:1:0")));
+  expect(hiTier && loTier && backupTier).toBeTruthy();
+  if (!hiTier || !loTier || !backupTier) return;
+
+  // 相邻两个锁定成员优先级仅差 1，互换会让优先级顺序与锁定值矛盾
+  expect(canSwapTier(draft.tiers, hiTier.id, "down", board.members)).toBe(false);
+  expect(canSwapTier(draft.tiers, loTier.id, "up", board.members)).toBe(false);
+  expect(canSwapTier(draft.tiers, backupTier.id, "up", board.members)).toBe(true);
+
+  const swapped = swapTier(draft.tiers, backupTier.id, "up");
+  const nextIndex = swapped.findIndex((tier) => tier.id === backupTier.id);
+  expect(nextIndex).toBe(draft.tiers.findIndex((tier) => tier.id === backupTier.id) - 1);
+});
+
+test("splitMember extracts a peer into a new tier above or below", () => {
+  const board = buildRoutingBoard(raw(), []);
+  const draft = draftFromBoard(board);
+  const teamTier = draft.tiers[0];
+  const [firstKey, secondKey] = teamTier.memberKeys;
+  expect(teamTier.memberKeys).toHaveLength(2);
+  expect(canSplitMember(draft.tiers, firstKey)).toBe(true);
+  expect(canSplitMember(draft.tiers, "key:codex:1:0")).toBe(false);
+
+  const above = splitMember(draft.tiers, secondKey, "above");
+  expect(above[0].memberKeys).toEqual([secondKey]);
+  expect(above[1].memberKeys).toEqual([firstKey]);
+
+  const below = splitMember(draft.tiers, firstKey, "below");
+  expect(below[0].memberKeys).toEqual([secondKey]);
+  expect(below[1].memberKeys).toEqual([firstKey]);
 });
