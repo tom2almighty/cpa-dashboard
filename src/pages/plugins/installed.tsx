@@ -174,7 +174,11 @@ export function Installed() {
                 <TableCell className="tabular-nums">{p.metadata?.version || "—"}</TableCell>
                 <TableCell>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {p.effective_enabled ? (
+                    {p.fused ? (
+                      <Badge variant="destructive" title={t("plugins.status_fused_hint")}>
+                        {t("plugins.status_fused")}
+                      </Badge>
+                    ) : p.effective_enabled ? (
                       <Badge variant="secondary">{t("plugins.status_running")}</Badge>
                     ) : p.registered ? (
                       <Badge variant="outline">{t("plugins.status_disabled")}</Badge>

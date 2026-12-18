@@ -232,6 +232,10 @@
     "field_weight": "Weight",
     "field_request_retry": "Request retries",
     "field_websockets": "Use WebSocket transport",
+    "field_http_to_websockets": "HTTP-to-WebSocket transport",
+    "field_http_to_websockets_hint": "Convert downstream HTTP/SSE requests to upstream Codex WebSocket transport; images and compact stay on HTTP",
+    "field_stream_function_call_arguments": "Stream function call arguments",
+    "field_stream_function_call_arguments_hint": "Enable Vertex streamGenerateContent argument deltas for Responses and native Gemini on this service account",
     "field_timezone": "Cloaking timezone",
     "timezone_placeholder": "e.g. Asia/Singapore",
     "timezone_hint": "IANA timezone used for the cloaked currentDate; empty inherits the global setting",
@@ -344,6 +348,7 @@
       "codex": "Login with ChatGPT account",
       "anthropic": "Login with Claude.ai account",
       "antigravity": "Login with Google account",
+      "google_ultra": "Login with Google AI Ultra account (requires client settings in Config)",
       "xai": "Login with Grok account",
       "devin": "Sign in with a Devin account, complete authorization within 5 minutes",
       "copilot": "Login with GitHub Copilot account (device code)",
@@ -355,7 +360,9 @@
     "callback_submitted": "Callback submitted, waiting for CPA to complete login",
     "unknown_error": "Unknown error",
     "code_expires_in": "(expires in {{time}})",
-    "code_expired": "Device code expired, please log in again"
+    "code_expired": "Device code expired, please log in again",
+    "google_ultra_config_required": "Configure client-id, client-secret, and client-version before signing in to Google AI Ultra.",
+    "open_config": "Open Config"
   },
   "api_error": {
     "remote_management_disabled": "Remote management is disabled; set management.allow-remote: true in the config",
@@ -424,6 +431,16 @@
     "weight_named": "Weight for key {{n}}",
     "key_proxy_named": "Proxy for key {{n}}",
     "websockets_named": "Use WebSocket for key {{n}}",
+    "http_to_websockets": "HTTP to WebSocket",
+    "http_to_websockets_named": "Convert HTTP to WebSocket for key {{n}}",
+    "http_to_websockets_hint": "Convert downstream HTTP/SSE requests to upstream Codex WebSocket transport; images and compact stay on HTTP",
+    "disable_image_generation": "Image generation",
+    "disable_image_generation_named": "Image generation policy for key {{n}}",
+    "disable_image_generation_hint": "Overrides global multimedia.disable-image-generation for this group; leave empty to inherit, or override per key",
+    "stream_function_call_arguments": "Stream Function Call Arguments",
+    "stream_function_call_arguments_hint": "Enable Vertex streamGenerateContent argument deltas for Responses and native Gemini",
+    "cloak_caller_system_as_reminder": "System as reminder",
+    "cloak_caller_system_as_reminder_named": "Cloak caller system as reminder for key {{n}}",
     "native_tool_search_named": "Enable native tool search for key {{n}}",
     "remove_key_named": "Remove key {{n}}",
     "cloak_mode": "Cloak mode",
@@ -653,6 +670,8 @@
     "status_running": "Running",
     "status_disabled": "Disabled",
     "status_unloaded": "Not Loaded",
+    "status_fused": "Fused",
+    "status_fused_hint": "This plugin panicked at runtime and was fused by the host; reload or restart CPA to recover",
     "priority_badge": "Priority {{priority}}",
     "priority_hint": "Runtime scheduling priority of the plugin in the host",
     "th_plugin": "Plugin",
@@ -938,6 +957,8 @@
     },
     "yaml": {
       "load_failed": "Failed to load config: {{message}}",
+      "raw_mode": "Raw file",
+      "raw_mode_hint": "Read the exact stored config.yaml bytes untouched (?raw=true) without v8 projection or comment rewriting",
       "search_placeholder": "Search config (Enter for next, Ctrl+F)...",
       "no_match": "No matches",
       "clear_search": "Clear search",
@@ -992,7 +1013,8 @@
       "upstream": {
         "codex": "Codex",
         "claude": "Claude",
-        "xai": "xAI"
+        "xai": "xAI",
+        "meta": "Meta"
       },
       "oauth": {
         "oauth": "Credential store & error rules",
@@ -1000,6 +1022,7 @@
         "claude": "Claude",
         "codex": "Codex",
         "antigravity": "Antigravity",
+        "google-ultra": "Google AI Ultra",
         "devin": "Devin"
       },
       "multimedia": {
@@ -1136,6 +1159,10 @@
         "label": "Transient Error Cooldown (seconds)",
         "hint": "Cooldown for transient errors such as 408/500/502/504; 0 means 60 seconds, -1 disables it"
       },
+      "routing/cooldown/status-code": {
+        "label": "Client Cooldown Status Code",
+        "hint": "HTTP status code returned when all eligible credentials are cooling down; 0 keeps 429, values in 400-599 are honored as-is (e.g. 529 for Claude Code retries)"
+      },
       "requests/proxy-url": {
         "label": "Proxy URL",
         "hint": "Default proxy for all upstream requests, e.g. socks5://127.0.0.1:1080 or http://proxy:7890; leave empty to connect directly"
@@ -1220,6 +1247,10 @@
       "oauth/providers/codex/header-defaults/user-agent": {
         "label": "Codex Default User-Agent",
         "hint": "Official Codex User-Agent used when the client doesn't send one"
+      },
+      "multimedia/codex-video": {
+        "label": "Codex Video Reads (Experimental)",
+        "hint": "Stage MP4 files in memory for Codex OAuth server-side video reads (requires authenticated callers; off by default)"
       },
       "multimedia/disable-image-generation": {
         "label": "Image Generation",
@@ -1343,6 +1374,10 @@
         "label": "Claude Server-Side Fallback",
         "hint": "Let Anthropic add cross-model fallbacks when a cloaked request does not declare any. Off by default; enable only when needed"
       },
+      "upstream/claude/upstream-request-compression": {
+        "label": "Claude Upstream Gzip Compression",
+        "hint": "Compress request bodies >= 4096 bytes sent to https://api.anthropic.com with gzip (custom base URLs stay uncompressed); off by default"
+      },
       "upstream/claude/disable-cloaking-model-list": {
         "label": "Uncloaked Claude Model List",
         "hint": "Return original model IDs in the Anthropic model list instead of cloaked ones"
@@ -1350,6 +1385,18 @@
       "upstream/xai/inject-x-search": {
         "label": "xAI Inject x_search",
         "hint": "Inject the native x_search tool when the request doesn't declare it"
+      },
+      "upstream/meta/connection-pool/enabled": {
+        "label": "Meta Upstream Connection Pool",
+        "hint": "Enable HTTP/1.1 keep-alive pooling for all Meta OAuth and meta-api-key credentials, matching Muse Code CLI transport; off by default"
+      },
+      "upstream/meta/connection-pool/idle-conn-timeout": {
+        "label": "Meta Idle Connection Timeout",
+        "hint": "Go duration, default 60s (below Meta edge ~70s idle close), capped at 600s"
+      },
+      "upstream/meta/connection-pool/max-idle-conns-per-host": {
+        "label": "Meta Max Idle Connections per Host",
+        "hint": "Default 2, capped at 100 (<= 0 disables idle pooling)"
       },
       "oauth/providers/antigravity/connection-pool/enabled": {
         "label": "Antigravity Connection Pool",
@@ -1490,6 +1537,10 @@
       "client/codex/optimize-multi-agent-v2": {
         "label": "Codex Multi-Agent v2 Optimization",
         "hint": "Optimizes multi-agent v2 requests from Codex Desktop, codex-tui and codex_cli_rs. Applies to both OAuth and API key credentials"
+      },
+      "client/codex/extra-user-agents": {
+        "label": "Extra Codex Client User-Agents",
+        "hint": "Additional case-insensitive product prefixes (e.g. orca_desktop) recognized as Codex clients on top of built-in Codex User-Agents"
       },
       "client/claude/show-codex-commentary": {
         "label": "Show Codex commentary",
@@ -1654,6 +1705,22 @@
       "oauth/providers/antigravity/connection-pool/share-with-probes": {
         "label": "Antigravity Share Pool With Probes",
         "hint": "Share an enabled credential connection pool with model discovery probes"
+      },
+      "upstream/claude/cloak/caller-system-as-reminder": {
+        "label": "Claude Cloak Caller System as Reminder",
+        "hint": "Relocate cloaked caller system prompts into the first user message as <system-reminder> blocks to keep turn-1 to turn-2 prompt cache prefixes stable"
+      },
+      "oauth/providers/google-ultra/client-id": {
+        "label": "Google AI Ultra Client ID",
+        "hint": "OAuth client ID for Google AI Ultra; login and inference stay disabled until client-id, client-secret, and client-version are all set"
+      },
+      "oauth/providers/google-ultra/client-secret": {
+        "label": "Google AI Ultra Client Secret",
+        "hint": "OAuth client secret for Google AI Ultra"
+      },
+      "oauth/providers/google-ultra/client-version": {
+        "label": "Google AI Ultra Client Version",
+        "hint": "Client attribution version for Google AI Ultra (sent in User-Agent and x-goog-api-client headers)"
       },
       "oauth/providers/devin/model-level-cooling": {
         "label": "Devin Model-Level Cooling",

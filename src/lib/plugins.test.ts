@@ -71,6 +71,8 @@ test("normalizePlugin 还原名称、图标、菜单与配置字段", () => {
       { identifier: "portal", name: " Portal &amp; Co ", logo: "https://cdn.test/e.svg?x=1&amp;y=2" },
     ],
     menus: [{ path: "/dashboard?a=1&amp;b=2", menu: "Usage &amp; Stats", description: "&lt;b&gt;usage&lt;/b&gt;" }],
+    management_routes: [{ method: "GET", path: "/v0/management/plugins/p/stats?a=1&amp;b=2" }],
+    fused: true,
     config_fields: [
       {
         name: "labels",
@@ -91,6 +93,8 @@ test("normalizePlugin 还原名称、图标、菜单与配置字段", () => {
     { identifier: "portal", name: " Portal & Co ", logo: "https://cdn.test/e.svg?x=1&y=2" },
   ]);
   expect(plugin.menus).toEqual([{ path: "/dashboard?a=1&b=2", menu: "Usage & Stats", description: "<b>usage</b>" }]);
+  expect(plugin.management_routes).toEqual([{ method: "GET", path: "/v0/management/plugins/p/stats?a=1&b=2" }]);
+  expect(plugin.fused).toBe(true);
   expect(plugin.config_fields).toEqual([
     {
       name: "labels",

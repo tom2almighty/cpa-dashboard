@@ -400,3 +400,45 @@ test("无名称的请求头不通过校验", () => {
   const form = { ...toForm({ keys: [{ "api-key": "k" }] }), headers: ": value" };
   expect(validate(claude, form)).toMatch(/名称/);
 });
+
+test("Codex 读写 http-to-websockets 与 disable-image-generation，其它渠道忽略", () => {
+  const base = {
+    "base-url": "https://codex.example",
+    "disable-image-generation": "chat",
+    keys: [{ "api-key": "k1", "http-to-websockets": true, "disable-image-generation": false }],
+  };
+  const parsed = toForm(base);
+  expect(parsed.disableImageGeneration).toBe("chat");
+  expect(parsed.keys[0].httpToWebsockets).toBe(true);
+  expect(parsed.keys[0].disableImageGeneration).toBe("false");
+
+  const saved = fromForm(codex, parsed, base);
+  expect(saved["disable-image-generation"]).toBe("chat");
+  expect(saved.keys).toEqual([{ "api-key": "k1", "http-to-websockets": true, "disable-image-generation": false }]);
+
+  const claudeOut = fromForm(claude, parsed, { keys: [{ "api-key": "k1" }] });
+  expect(claudeOut["disable-image-generation"]).toBeUndefined();
+  expect(claudeOut.keys).toEqual([{ "api-key": "k1" }]);
+});
+
+test("Claude 键级 cloak.caller-system-as-reminder 保留显式 false 与清除继承", () => {
+  const base = { keys: [{ "api-key": "k1", cloak: { "caller-system-as-reminder": false } }] };
+  const parsed = toForm(base);
+  expect(parsed.keys[0].cloakCallerSystemAsReminder).toBe("false");
+  expect(fromForm(claude, parsed, base).keys).toEqual([
+    { "api-key": "k1", cloak: { "caller-system-as-reminder": false } },
+  ]);
+  const cleared = fromForm(claude, { ...parsed, keys: [{ ...parsed.keys[0], cloakCallerSystemAsReminder: "" }] }, base);
+  expect(cleared.keys).toEqual([{ "api-key": "k1" }]);
+});
+
+test("Vertex 读写 stream-function-call-arguments，其它渠道忽略", () => {
+  const base = { keys: [{ "api-key": "k1" }], "stream-function-call-arguments": true };
+  const parsed = toForm(base);
+  expect(parsed.streamFunctionCallArguments).toBe(true);
+  expect(fromForm(vertex, parsed, base)["stream-function-call-arguments"]).toBe(true);
+  expect(
+    fromForm(vertex, { ...parsed, streamFunctionCallArguments: false }, base)["stream-function-call-arguments"],
+  ).toBeUndefined();
+  expect(fromForm(claude, parsed, { keys: [{ "api-key": "k1" }] })["stream-function-call-arguments"]).toBeUndefined();
+});

@@ -232,6 +232,10 @@
     "field_weight": "权重",
     "field_request_retry": "请求重试次数",
     "field_websockets": "使用 WebSocket 传输",
+    "field_http_to_websockets": "HTTP 转 WebSocket 传输",
+    "field_http_to_websockets_hint": "将 Codex 的下游 HTTP/SSE 请求转换为上游 WebSocket 传输；图像与压缩接口仍走 HTTP",
+    "field_stream_function_call_arguments": "流式输出函数调用参数",
+    "field_stream_function_call_arguments_hint": "为 Vertex 服务账号启用 streamGenerateContent 参数增量流式输出（Responses 与原生 Gemini）",
     "field_timezone": "伪装时区",
     "timezone_placeholder": "例如 Asia/Singapore",
     "timezone_hint": "Claude 伪装 currentDate 使用的 IANA 时区，空值继承全局设置",
@@ -344,6 +348,7 @@
       "codex": "使用 ChatGPT 账号登录",
       "anthropic": "使用 Claude.ai 账号登录",
       "antigravity": "使用 Google 账号登录",
+      "google_ultra": "使用 Google AI Ultra 账号登录（需先在系统配置填写客户端凭据）",
       "xai": "使用 Grok 账号登录",
       "devin": "使用 Devin 账号登录，请在 5 分钟内完成授权",
       "copilot": "使用 GitHub Copilot 账号登录（设备码）",
@@ -355,7 +360,9 @@
     "callback_submitted": "回调已提交，等待 CPA 完成登录",
     "unknown_error": "未知错误",
     "code_expires_in": "（{{time}} 后过期）",
-    "code_expired": "设备码已过期，请重新登录"
+    "code_expired": "设备码已过期，请重新登录",
+    "google_ultra_config_required": "Google AI Ultra 登录需先配置 client-id、client-secret 与 client-version。",
+    "open_config": "前往系统配置"
   },
   "api_error": {
     "remote_management_disabled": "CPA 不允许远程管理，需要在配置里设置 management.allow-remote: true",
@@ -424,6 +431,16 @@
     "weight_named": "第 {{n}} 个密钥的权重",
     "key_proxy_named": "第 {{n}} 个密钥的代理",
     "websockets_named": "第 {{n}} 个密钥使用 WebSocket",
+    "http_to_websockets": "HTTP 转 WebSocket",
+    "http_to_websockets_named": "第 {{n}} 个密钥启用 HTTP 转 WebSocket",
+    "http_to_websockets_hint": "将下游 HTTP/SSE 请求转为 Codex 上游 WebSocket 传输；图像与压缩接口仍走 HTTP",
+    "disable_image_generation": "生图策略",
+    "disable_image_generation_named": "第 {{n}} 个密钥的生图策略",
+    "disable_image_generation_hint": "覆盖全局 multimedia.disable-image-generation；留空继承全局，单个密钥也可单独覆盖",
+    "stream_function_call_arguments": "流式输出函数调用参数",
+    "stream_function_call_arguments_hint": "为 Vertex 分组启用 streamGenerateContent 函数调用参数增量流式输出（Responses 与原生 Gemini）",
+    "cloak_caller_system_as_reminder": "系统提示转提醒",
+    "cloak_caller_system_as_reminder_named": "第 {{n}} 个密钥的伪装系统提示转提醒",
     "native_tool_search_named": "第 {{n}} 个密钥启用原生工具搜索",
     "remove_key_named": "删除第 {{n}} 个密钥",
     "cloak_mode": "伪装模式",
@@ -653,6 +670,8 @@
     "status_running": "运行中",
     "status_disabled": "已停用",
     "status_unloaded": "未加载",
+    "status_fused": "已熔断",
+    "status_fused_hint": "插件在运行期间触发 panic 已被宿主熔断，重新加载或重启 CPA 后恢复",
     "priority_badge": "优先级 {{priority}}",
     "priority_hint": "插件在宿主运行时的调度优先级",
     "th_plugin": "插件",
@@ -938,6 +957,8 @@
     },
     "yaml": {
       "load_failed": "读取配置失败：{{message}}",
+      "raw_mode": "原始文件",
+      "raw_mode_hint": "按磁盘原始字节读取 config.yaml（?raw=true），不做 v8 投影或注释改写",
       "search_placeholder": "搜索代码配置 (Enter 下一个，Ctrl+F)...",
       "no_match": "无匹配",
       "clear_search": "清空搜索",
@@ -992,7 +1013,8 @@
       "upstream": {
         "codex": "Codex",
         "claude": "Claude",
-        "xai": "xAI"
+        "xai": "xAI",
+        "meta": "Meta"
       },
       "oauth": {
         "oauth": "凭据存储与错误规则",
@@ -1000,6 +1022,7 @@
         "claude": "Claude",
         "codex": "Codex",
         "antigravity": "Antigravity",
+        "google-ultra": "Google AI Ultra",
         "devin": "Devin"
       },
       "multimedia": {
@@ -1136,6 +1159,10 @@
         "label": "瞬态网络错误冷却时间（秒）",
         "hint": "408/500/502/504 等临时错误的冷却秒数，0 为 60 秒，-1 为禁用"
       },
+      "routing/cooldown/status-code": {
+        "label": "冷却返回状态码",
+        "hint": "所有可用凭据均处于冷却时返回给客户端的 HTTP 状态码；0 为默认 429，400-599 范围内原样返回（如 529 用于 Claude Code 重试）"
+      },
       "requests/proxy-url": {
         "label": "全局出站代理 (Proxy URL)",
         "hint": "所有上游请求默认走的网络代理，例如 socks5://127.0.0.1:1080 或 http://proxy:7890，留空直连"
@@ -1220,6 +1247,10 @@
       "oauth/providers/codex/header-defaults/user-agent": {
         "label": "Codex 默认 User-Agent",
         "hint": "客户端未提供时使用的官方 Codex User-Agent"
+      },
+      "multimedia/codex-video": {
+        "label": "Codex 视频读取（实验性）",
+        "hint": "在内存中暂存 MP4 文件以支持 Codex OAuth 的服务端视频读取（仅限已鉴权调用方，默认关闭）"
       },
       "multimedia/disable-image-generation": {
         "label": "图像生成行为控制",
@@ -1343,6 +1374,10 @@
         "label": "Claude 服务端回退 (server-side-fallback)",
         "hint": "请求未显式提供 fallback 时，由 Anthropic 服务端补充跨模型回退；默认关闭，仅在需要时开启"
       },
+      "upstream/claude/upstream-request-compression": {
+        "label": "Claude 上游请求 Gzip 压缩",
+        "hint": "对发往官方 https://api.anthropic.com 且 >= 4096 字节的请求体启用 gzip 压缩（自定义 Base URL 不压缩），默认关闭"
+      },
       "upstream/claude/disable-cloaking-model-list": {
         "label": "Claude 模型列表不伪装",
         "hint": "Anthropic 模型列表返回原始模型 ID，而不是伪装后的 ID"
@@ -1350,6 +1385,18 @@
       "upstream/xai/inject-x-search": {
         "label": "xAI 注入 x_search",
         "hint": "请求未声明原生 x_search 工具时自动注入"
+      },
+      "upstream/meta/connection-pool/enabled": {
+        "label": "启用 Meta 上游连接池",
+        "hint": "为所有 Meta OAuth 与 meta-api-key 凭据启用 HTTP/1.1 Keep-Alive 连接池，匹配官方 Muse Code CLI 传输行为，默认关闭"
+      },
+      "upstream/meta/connection-pool/idle-conn-timeout": {
+        "label": "Meta 空闲连接超时",
+        "hint": "Go 时长格式，默认 60s（低于 Meta 边缘节点约 70s 空闲断连），上限 600s"
+      },
+      "upstream/meta/connection-pool/max-idle-conns-per-host": {
+        "label": "Meta 每主机最大空闲连接数",
+        "hint": "默认 2，上限 100；<= 0 时不复用空闲连接"
       },
       "oauth/providers/antigravity/connection-pool/enabled": {
         "label": "Antigravity 连接池",
@@ -1490,6 +1537,10 @@
       "client/codex/optimize-multi-agent-v2": {
         "label": "Codex multi-agent v2 优化",
         "hint": "优化 Codex Desktop、codex-tui 与 codex_cli_rs 的 multi-agent v2 请求，对 OAuth 与 API key 凭据均生效"
+      },
+      "client/codex/extra-user-agents": {
+        "label": "额外 Codex 客户端 User-Agent",
+        "hint": "在内置 Codex 客户端之外额外识别为 Codex 客户端的 User-Agent 前缀（不区分大小写，如 orca_desktop）"
       },
       "client/claude/show-codex-commentary": {
         "label": "显示 Codex 注释",
@@ -1654,6 +1705,22 @@
       "oauth/providers/antigravity/connection-pool/share-with-probes": {
         "label": "Antigravity 探测共享连接池",
         "hint": "开启连接池后，允许模型探测请求复用该凭据的连接池"
+      },
+      "upstream/claude/cloak/caller-system-as-reminder": {
+        "label": "Claude 伪装系统提示转提醒",
+        "hint": "将伪装请求中调用方的 system 提示移入首条用户消息的 <system-reminder> 块，保持首轮与次轮之间的 Prompt 缓存前缀稳定"
+      },
+      "oauth/providers/google-ultra/client-id": {
+        "label": "Google AI Ultra Client ID",
+        "hint": "Google AI Ultra OAuth 客户端 ID；需与 Client Secret、Client Version 同时配置后才启用登录与推理"
+      },
+      "oauth/providers/google-ultra/client-secret": {
+        "label": "Google AI Ultra Client Secret",
+        "hint": "Google AI Ultra OAuth 客户端密钥"
+      },
+      "oauth/providers/google-ultra/client-version": {
+        "label": "Google AI Ultra Client Version",
+        "hint": "Google AI Ultra 客户端归因版本（同时用于 User-Agent 与 x-goog-api-client 请求头）"
       },
       "oauth/providers/devin/model-level-cooling": {
         "label": "Devin 按模型冷却",

@@ -6,14 +6,17 @@ import { toast } from "sonner";
 import { CodeEditor } from "@/components/code-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n/context";
 import { api, CONFIG_KEY, errorText } from "@/lib/api";
 
 // 挂在 CONFIG_KEY 前缀下,任何配置写入后 invalidate CONFIG_KEY 都会一并刷新
-const YAML_KEY = [...CONFIG_KEY, "yaml"];
-const fetchYaml = () => api<string>("/v8/management/config.yaml");
+const yamlKey = (raw: boolean) => [...CONFIG_KEY, "yaml", raw ? "raw" : "v8"];
+const fetchYaml = (raw: boolean) =>
+  api<string>(raw ? "/v8/management/config.yaml?raw=true" : "/v8/management/config.yaml");
 
 export function YamlEditor({
   onDirtyChange,
@@ -26,10 +29,11 @@ export function YamlEditor({
   const queryClient = useQueryClient();
   const editorRef = useRef<ReactCodeMirrorRef | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [rawMode, setRawMode] = useState(false);
 
   const { data, isPending, isError, error } = useQuery({
-    queryKey: YAML_KEY,
-    queryFn: fetchYaml,
+    queryKey: yamlKey(rawMode),
+    queryFn: () => fetchYaml(rawMode),
     enabled: active,
     refetchOnWindowFocus: false,
   });
@@ -246,8 +250,22 @@ export function YamlEditor({
         </div>
 
         {/* 撤销修改与保存操作 */}
-        <div className="flex items-center gap-2">
-          <p className="hidden text-xs text-muted-foreground lg:block">{t("config.yaml.save_hint")}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            title={t("config.yaml.raw_mode_hint")}
+          >
+            <Switch
+              id="yaml-raw-mode"
+              checked={rawMode}
+              disabled={dirty || save.isPending}
+              onCheckedChange={(checked) => setRawMode(checked)}
+            />
+            <Label htmlFor="yaml-raw-mode" className="cursor-pointer text-xs font-normal text-muted-foreground">
+              {t("config.yaml.raw_mode")}
+            </Label>
+          </div>
+          <p className="hidden text-xs text-muted-foreground xl:block">{t("config.yaml.save_hint")}</p>
           <Button
             variant="outline"
             size="sm"

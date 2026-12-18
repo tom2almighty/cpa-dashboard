@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, ExternalLink, LogIn, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { useCopiedState } from "@/hooks/use-copied-state";
 import { useI18n } from "@/i18n/context";
-import { api, errorText } from "@/lib/api";
+import { api, configQuery, errorText } from "@/lib/api";
 import { CREDENTIALS_KEY, credentialTarget } from "@/lib/credentials";
 import { fetchPlugins, PLUGINS_KEY, pluginOAuthProviders } from "@/lib/plugins";
 import type { AuthFile } from "@/lib/types";
@@ -18,13 +19,14 @@ import { PluginLogo } from "./plugins/shared";
 type Provider = { id: string; name: string; hintKey: string; logo?: string; plugin?: boolean };
 
 // 与官方面板一致：只有浏览器回调流程需要后端在 CPA 主机上监听回调端口。
-const WEBUI_SUPPORTED = new Set(["codex", "claude", "antigravity", "xai", "devin"]);
+const WEBUI_SUPPORTED = new Set(["codex", "claude", "antigravity", "xai", "devin", "google-ultra"]);
 
 // 这些提供方支持登录会话代理；其余内置与插件提供方都按会话代理处理
 const PROXY_SUPPORTED = new Set([
   "codex",
   "claude",
   "antigravity",
+  "google-ultra",
   "xai",
   "devin",
   "copilot",
@@ -38,6 +40,7 @@ const PROVIDERS: Provider[] = [
   { id: "codex", name: "Codex", hintKey: "oauth.hints.codex" },
   { id: "claude", name: "Claude", hintKey: "oauth.hints.anthropic" },
   { id: "antigravity", name: "Antigravity", hintKey: "oauth.hints.antigravity" },
+  { id: "google-ultra", name: "Google AI Ultra", hintKey: "oauth.hints.google_ultra" },
   { id: "xai", name: "xAI Grok", hintKey: "oauth.hints.xai" },
   { id: "devin", name: "Devin", hintKey: "oauth.hints.devin" },
   { id: "copilot", name: "GitHub Copilot", hintKey: "oauth.hints.copilot" },
@@ -48,11 +51,18 @@ const PROVIDERS: Provider[] = [
 
 /**
  * 凭据 provider 对应的内置 OAuth 提供商。历史 Kimi 凭据可能写成 kimi.ai/kimi.com，
- * CPA 的定向 OAuth 只接受 kimi / kimi-ai。
+ * Google AI Ultra 别名可能写成 google_ultra/google-ai-ultra。
  */
 export function builtInProvider(provider: string | undefined): Provider | undefined {
   const id = (provider ?? "").trim().toLowerCase();
-  const normalized = id === "kimi.ai" ? "kimi-ai" : id === "kimi.com" ? "kimi" : id;
+  const normalized =
+    id === "kimi.ai"
+      ? "kimi-ai"
+      : id === "kimi.com"
+        ? "kimi"
+        : id === "google_ultra" || id === "google-ai-ultra"
+          ? "google-ultra"
+          : id;
   return PROVIDERS.find((item) => item.id === normalized);
 }
 
@@ -80,10 +90,12 @@ export function ProviderCard({
   provider,
   target,
   onComplete,
+  configMissing,
 }: {
   provider: Provider;
   target?: AuthFile;
   onComplete?: () => void;
+  configMissing?: boolean;
 }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -181,12 +193,21 @@ export function ProviderCard({
             {t("oauth.cancel_login")}
           </Button>
         ) : (
-          <Button size="sm" onClick={() => start.mutate()} disabled={start.isPending}>
+          <Button size="sm" onClick={() => start.mutate()} disabled={start.isPending || configMissing}>
             {start.isPending ? <Spinner /> : <LogIn />}
             {t("oauth.login_btn")}
           </Button>
         )}
       </div>
+
+      {!session && configMissing && (
+        <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+          {t("oauth.google_ultra_config_required")}{" "}
+          <Link to="/config" className="font-medium underline underline-offset-4 hover:opacity-80">
+            {t("oauth.open_config")}
+          </Link>
+        </p>
+      )}
 
       {!session && supportsProxy && (
         <div className="grid gap-1.5">
@@ -286,6 +307,22 @@ export function OAuthPage() {
     queryFn: fetchPlugins,
     retry: false,
   });
+  const googleUltraConfigured = useQuery({
+    ...configQuery,
+    select: (cfg) => {
+      const oauth = cfg.oauth as { providers?: Record<string, Record<string, unknown>> } | undefined;
+      const ultra = oauth?.providers?.["google-ultra"];
+      return Boolean(
+        typeof ultra?.["client-id"] === "string" &&
+          ultra["client-id"].trim() &&
+          typeof ultra?.["client-secret"] === "string" &&
+          ultra["client-secret"].trim() &&
+          typeof ultra?.["client-version"] === "string" &&
+          ultra["client-version"].trim(),
+      );
+    },
+  });
+  const googleUltraMissing = googleUltraConfigured.isSuccess && !googleUltraConfigured.data;
   const builtIn = new Set(PROVIDERS.map((p) => p.id));
   const seen = new Set(builtIn);
   const pluginProviders: Provider[] = (plugins.data?.plugins ?? [])
@@ -316,7 +353,7 @@ export function OAuthPage() {
       <PageHeader title={t("oauth.title")} description={t("oauth.desc")} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {[...PROVIDERS, ...pluginProviders].map((p) => (
-          <ProviderCard key={p.id} provider={p} />
+          <ProviderCard key={p.id} provider={p} configMissing={p.id === "google-ultra" && googleUltraMissing} />
         ))}
       </div>
     </>

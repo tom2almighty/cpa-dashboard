@@ -15,6 +15,11 @@ export type PluginMenu = {
   description?: string;
 };
 
+export type PluginManagementRoute = {
+  method: string;
+  path: string;
+};
+
 export type OAuthProviderEntry = {
   identifier: string;
   /** 入口自己的展示名；为空时回退插件名 */
@@ -33,6 +38,9 @@ export type Plugin = {
   id: string;
   registered?: boolean;
   priority?: number;
+  fused?: boolean;
+  artifact_sha256?: string;
+  runtime_generation?: number;
   enabled?: boolean;
   effective_enabled?: boolean;
   supports_oauth?: boolean;
@@ -44,6 +52,7 @@ export type Plugin = {
   logo?: string;
   config_fields?: ConfigField[] | null;
   menus?: PluginMenu[] | null;
+  management_routes?: PluginManagementRoute[] | null;
   metadata?: {
     name?: string;
     version?: string;
@@ -162,6 +171,13 @@ export function normalizePlugin(plugin: Plugin): Plugin {
             path: decodePluginText(menu.path),
             menu: decodeText(menu.menu),
             description: decodeText(menu.description),
+          })) ?? null),
+    management_routes:
+      plugin.management_routes === undefined
+        ? undefined
+        : (plugin.management_routes?.map((route) => ({
+            method: decodePluginText(route.method),
+            path: decodePluginText(route.path),
           })) ?? null),
     metadata: plugin.metadata && {
       ...plugin.metadata,

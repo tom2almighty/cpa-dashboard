@@ -9,6 +9,12 @@ export type Kind = {
   openai?: boolean;
   baseUrlRequired?: boolean;
   websockets?: boolean;
+  /** 键级支持 http-to-websockets(Codex 渠道) */
+  httpToWebsockets?: boolean;
+  /** 分组与键级支持 disable-image-generation 覆盖(Codex 渠道) */
+  disableImageGeneration?: boolean;
+  /** 分组级支持 stream-function-call-arguments(Vertex 渠道) */
+  streamFunctionCallArguments?: boolean;
   /** 键级支持 cloak.mode(仅官方 Claude API key) */
   cloak?: boolean;
   /** 键级支持 native-tool-search(Claude 渠道) */
@@ -25,7 +31,14 @@ export type Kind = {
 export const KINDS: Kind[] = [
   { endpoint: "gemini", label: "Gemini", allowVertexSignatures: true },
   { endpoint: "claude", label: "Claude", cloak: true, nativeToolSearch: true },
-  { endpoint: "codex", label: "Codex", baseUrlRequired: true, websockets: true },
+  {
+    endpoint: "codex",
+    label: "Codex",
+    baseUrlRequired: true,
+    websockets: true,
+    httpToWebsockets: true,
+    disableImageGeneration: true,
+  },
   {
     endpoint: "openai-compatibility",
     get label() {
@@ -34,7 +47,7 @@ export const KINDS: Kind[] = [
     openai: true,
     perKeyProxyOnly: true,
   },
-  { endpoint: "vertex", label: "Vertex" },
+  { endpoint: "vertex", label: "Vertex", streamFunctionCallArguments: true },
   { endpoint: "xai", label: "xAI", baseUrlRequired: true, websockets: true },
   { endpoint: "meta", label: "Meta" },
   { endpoint: "interactions", label: "Interactions", allowVertexSignatures: true },
@@ -46,12 +59,38 @@ export function usageGroup(kind: Kind, item: Json): string {
   return kind.endpoint === "interactions" ? "gemini-interactions" : kind.endpoint;
 }
 
+export type DisableImageGeneration = "" | "false" | "true" | "chat" | "passthrough";
+
+export const DISABLE_IMAGE_GENERATION_MODES: readonly DisableImageGeneration[] = [
+  "",
+  "false",
+  "true",
+  "chat",
+  "passthrough",
+];
+
+function readDisableImageGeneration(value: unknown): DisableImageGeneration {
+  if (value === true || value === "true") return "true";
+  if (value === false || value === "false") return "false";
+  if (value === "chat" || value === "passthrough") return value;
+  return "";
+}
+
+function writeDisableImageGeneration(value: DisableImageGeneration): boolean | string | undefined {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  if (value === "chat" || value === "passthrough") return value;
+  return undefined;
+}
+
 export type ProviderKey = {
   "api-key": string;
   weight?: number;
   "proxy-url"?: string;
   websockets?: boolean;
-  cloak?: { mode?: string; entrypoint?: string; "cache-ttl"?: string } & Json;
+  "http-to-websockets"?: boolean;
+  "disable-image-generation"?: boolean | string;
+  cloak?: { mode?: string; entrypoint?: string; "cache-ttl"?: string; "caller-system-as-reminder"?: boolean } & Json;
   "native-tool-search"?: boolean;
   "connection-pool"?: Json;
 };
@@ -63,9 +102,12 @@ export type KeyRow = {
   weight: string;
   "proxy-url": string;
   websockets: boolean;
+  httpToWebsockets: boolean;
+  disableImageGeneration: DisableImageGeneration;
   cloakMode: string;
   cloakEntrypoint: string;
   cloakCacheTtl: string;
+  cloakCallerSystemAsReminder: "" | "true" | "false";
   nativeToolSearch: boolean;
   // 三态:空串表示沿用分组连接池设置
   connectionPool: "" | "true" | "false";
@@ -83,10 +125,13 @@ export type Form = {
   excluded: string;
   // 三态:空串表示不配置(继承全局)
   disableCooling: "" | "true" | "false";
+  // 仅 Codex 渠道:空串表示继承全局 multimedia.disable-image-generation
+  disableImageGeneration: DisableImageGeneration;
   requestRetry: string;
-  // 仅 Vertex 兼容渠道:三态 OpenAPI 路由与可选 location
+  // 仅 Vertex 兼容渠道:三态 OpenAPI 路由、可选 location 与参数流式输出
   openapi: "" | "true" | "false";
   openapiLocation: string;
+  streamFunctionCallArguments: boolean;
   // 仅 Gemini / Interactions 渠道:保留 Vertex bare-Tink 思考签名
   allowVertexSignatures: boolean;
   // 分组级连接池;开启后各键可单独关闭
@@ -109,9 +154,12 @@ export function newKeyRow(): KeyRow {
     weight: "",
     "proxy-url": "",
     websockets: false,
+    httpToWebsockets: false,
+    disableImageGeneration: "",
     cloakMode: "",
     cloakEntrypoint: "",
     cloakCacheTtl: "",
+    cloakCallerSystemAsReminder: "",
     nativeToolSearch: false,
     connectionPool: "",
   };
@@ -338,19 +386,25 @@ export function toForm(item: Json): Form {
   const connectionPool = (item["connection-pool"] ?? {}) as Json;
   return {
     name: str(item.name),
-    keys: keysList.map((k) => ({
-      id: Math.random().toString(36).slice(2),
-      "api-key": str(k["api-key"]),
-      weight: k.weight === undefined ? "" : str(k.weight),
-      "proxy-url": str(k["proxy-url"]),
-      websockets: k.websockets === true,
-      cloakMode: str(k.cloak?.mode),
-      cloakEntrypoint: str(k.cloak?.entrypoint),
-      cloakCacheTtl: str(k.cloak?.["cache-ttl"]),
-      nativeToolSearch: k["native-tool-search"] === true,
-      // 空块同样是显式开启
-      connectionPool: k["connection-pool"] ? (k["connection-pool"].enabled === false ? "false" : "true") : "",
-    })),
+    keys: keysList.map((k) => {
+      const reminder = k.cloak?.["caller-system-as-reminder"];
+      return {
+        id: Math.random().toString(36).slice(2),
+        "api-key": str(k["api-key"]),
+        weight: k.weight === undefined ? "" : str(k.weight),
+        "proxy-url": str(k["proxy-url"]),
+        websockets: k.websockets === true,
+        httpToWebsockets: k["http-to-websockets"] === true,
+        disableImageGeneration: readDisableImageGeneration(k["disable-image-generation"]),
+        cloakMode: str(k.cloak?.mode),
+        cloakEntrypoint: str(k.cloak?.entrypoint),
+        cloakCacheTtl: str(k.cloak?.["cache-ttl"]),
+        cloakCallerSystemAsReminder: reminder === true ? "true" : reminder === false ? "false" : "",
+        nativeToolSearch: k["native-tool-search"] === true,
+        // 空块同样是显式开启
+        connectionPool: k["connection-pool"] ? (k["connection-pool"].enabled === false ? "false" : "true") : "",
+      };
+    }),
     baseUrl: str(item["base-url"]),
     proxyUrl: str(item["proxy-url"]),
     prefix: str(item.prefix),
@@ -363,9 +417,11 @@ export function toForm(item: Json): Form {
       .join("\n"),
     excluded: list<string>(item["excluded-models"]).join("\n"),
     disableCooling: disableCooling === true ? "true" : disableCooling === false ? "false" : "",
+    disableImageGeneration: readDisableImageGeneration(item["disable-image-generation"]),
     requestRetry: item["request-retry"] === undefined ? "" : str(item["request-retry"]),
     openapi: item.openapi === true ? "true" : item.openapi === false ? "false" : "",
     openapiLocation: str(item["openapi-location"]),
+    streamFunctionCallArguments: item["stream-function-call-arguments"] === true,
     allowVertexSignatures: item["allow-vertex-signatures"] === true,
     // 空块也是显式开启,只有 enabled: false 视为关闭
     connectionPool: hasConnectionPool && connectionPool.enabled !== false,
@@ -386,6 +442,19 @@ function applyKeyRow(kind: Kind, row: KeyRow, previous: Json | undefined): Json 
     if (row.websockets) entry.websockets = true;
     else delete entry.websockets;
   }
+  if (kind.httpToWebsockets) {
+    if (row.httpToWebsockets) entry["http-to-websockets"] = true;
+    else delete entry["http-to-websockets"];
+  } else {
+    delete entry["http-to-websockets"];
+  }
+  if (kind.disableImageGeneration) {
+    const mode = writeDisableImageGeneration(row.disableImageGeneration);
+    if (mode !== undefined) entry["disable-image-generation"] = mode;
+    else delete entry["disable-image-generation"];
+  } else {
+    delete entry["disable-image-generation"];
+  }
   if (kind.cloak) {
     const cloak: Json = { ...((entry.cloak as Json | undefined) ?? {}) };
     if (row.cloakMode) cloak.mode = row.cloakMode;
@@ -394,6 +463,9 @@ function applyKeyRow(kind: Kind, row: KeyRow, previous: Json | undefined): Json 
     else delete cloak.entrypoint;
     if (row.cloakCacheTtl) cloak["cache-ttl"] = row.cloakCacheTtl;
     else delete cloak["cache-ttl"];
+    if (row.cloakCallerSystemAsReminder)
+      cloak["caller-system-as-reminder"] = row.cloakCallerSystemAsReminder === "true";
+    else delete cloak["caller-system-as-reminder"];
     if (Object.keys(cloak).length) entry.cloak = cloak;
     else delete entry.cloak;
   }
@@ -441,9 +513,15 @@ export function fromForm(kind: Kind, form: Form, original: Json): Json {
     set("disable-cooling", form.disableCooling ? form.disableCooling === "true" : undefined);
     set("request-retry", form.requestRetry.trim() ? Number(form.requestRetry.trim()) : undefined);
   }
+  if (kind.disableImageGeneration) {
+    set("disable-image-generation", writeDisableImageGeneration(form.disableImageGeneration));
+  }
   if (kind.endpoint === "vertex") {
     set("openapi", form.openapi ? form.openapi === "true" : undefined);
     set("openapi-location", form.openapiLocation.trim());
+  }
+  if (kind.streamFunctionCallArguments) {
+    set("stream-function-call-arguments", form.streamFunctionCallArguments ? true : undefined);
   }
   if (kind.allowVertexSignatures) {
     set("allow-vertex-signatures", form.allowVertexSignatures ? true : undefined);

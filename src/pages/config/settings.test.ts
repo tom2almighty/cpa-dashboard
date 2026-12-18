@@ -402,3 +402,44 @@ test("只有管理密钥字段会替换本地管理密钥", () => {
     "new-secret",
   );
 });
+
+test("readPath 读取新增 Cooldown/Codex/Claude/Meta/Google Ultra/Multimedia 路径", () => {
+  const cfg = {
+    routing: { cooldown: { "status-code": 529 } },
+    client: { codex: { "extra-user-agents": ["orca_desktop"] } },
+    upstream: {
+      claude: {
+        "upstream-request-compression": true,
+        cloak: { "caller-system-as-reminder": true },
+      },
+      meta: {
+        "connection-pool": {
+          enabled: true,
+          "idle-conn-timeout": "60s",
+          "max-idle-conns-per-host": 4,
+        },
+      },
+    },
+    oauth: {
+      providers: {
+        "google-ultra": {
+          "client-id": "cid",
+          "client-secret": "csec",
+          "client-version": "app/1.0",
+        },
+      },
+    },
+    multimedia: { "codex-video": true },
+  };
+  expect(readPath(cfg, "routing/cooldown/status-code")).toBe(529);
+  expect(readPath(cfg, "client/codex/extra-user-agents")).toEqual(["orca_desktop"]);
+  expect(readPath(cfg, "upstream/claude/upstream-request-compression")).toBe(true);
+  expect(readPath(cfg, "upstream/claude/cloak/caller-system-as-reminder")).toBe(true);
+  expect(readPath(cfg, "upstream/meta/connection-pool/enabled")).toBe(true);
+  expect(readPath(cfg, "upstream/meta/connection-pool/idle-conn-timeout")).toBe("60s");
+  expect(readPath(cfg, "upstream/meta/connection-pool/max-idle-conns-per-host")).toBe(4);
+  expect(readPath(cfg, "oauth/providers/google-ultra/client-id")).toBe("cid");
+  expect(readPath(cfg, "oauth/providers/google-ultra/client-secret")).toBe("csec");
+  expect(readPath(cfg, "oauth/providers/google-ultra/client-version")).toBe("app/1.0");
+  expect(readPath(cfg, "multimedia/codex-video")).toBe(true);
+});

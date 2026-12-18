@@ -43,6 +43,8 @@ import {
   CLOAK_CACHE_TTLS,
   CLOAK_ENTRYPOINTS,
   CLOAK_MODES,
+  DISABLE_IMAGE_GENERATION_MODES,
+  type DisableImageGeneration,
   type FetchedModel,
   type Form,
   fetchProviderModels,
@@ -422,6 +424,48 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
                 <span>{t("providers.websockets")}</span>
               </div>
             )}
+            {kind.httpToWebsockets && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Switch
+                  checked={row.httpToWebsockets}
+                  onCheckedChange={(checked) => setRow(index, { httpToWebsockets: checked })}
+                  aria-label={t("providers.http_to_websockets_named", { n: index + 1 })}
+                />
+                <span>{t("providers.http_to_websockets")}</span>
+              </div>
+            )}
+            {kind.disableImageGeneration && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span>{t("providers.disable_image_generation")}</span>
+                <Select
+                  items={DISABLE_IMAGE_GENERATION_MODES.map((mode) => ({
+                    value: mode,
+                    label: mode
+                      ? t(`config.fields.multimedia/disable-image-generation.options.${mode}` as never)
+                      : t("providers.inherit"),
+                  }))}
+                  value={row.disableImageGeneration || null}
+                  onValueChange={(value) =>
+                    setRow(index, { disableImageGeneration: (value ?? "") as DisableImageGeneration })
+                  }
+                >
+                  <SelectTrigger
+                    className="h-7 w-32 text-xs"
+                    aria-label={t("providers.disable_image_generation_named", { n: index + 1 })}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">{t("providers.inherit")}</SelectItem>
+                    {DISABLE_IMAGE_GENERATION_MODES.filter(Boolean).map((mode) => (
+                      <SelectItem key={mode} value={mode}>
+                        {t(`config.fields.multimedia/disable-image-generation.options.${mode}` as never)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             {kind.nativeToolSearch && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Switch
@@ -514,6 +558,34 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
                     </SelectContent>
                   </Select>
                 </div>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>{t("providers.cloak_caller_system_as_reminder")}</span>
+                  <Select
+                    items={[
+                      { value: "", label: t("providers.cloak_inherit") },
+                      { value: "true", label: t("common.enabled") },
+                      { value: "false", label: t("providers.disabled") },
+                    ]}
+                    value={row.cloakCallerSystemAsReminder || null}
+                    onValueChange={(value) =>
+                      setRow(index, {
+                        cloakCallerSystemAsReminder: (value ?? "") as KeyRow["cloakCallerSystemAsReminder"],
+                      })
+                    }
+                  >
+                    <SelectTrigger
+                      className="h-7 w-24 text-xs"
+                      aria-label={t("providers.cloak_caller_system_as_reminder_named", { n: index + 1 })}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">{t("providers.cloak_inherit")}</SelectItem>
+                      <SelectItem value="true">{t("common.enabled")}</SelectItem>
+                      <SelectItem value="false">{t("providers.disabled")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </>
             )}
           </div>
@@ -531,6 +603,9 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
       </Button>
       <p className="text-xs text-muted-foreground">{t("providers.keys_hint")}</p>
       {kind.websockets && <p className="text-xs text-muted-foreground">{t("providers.websockets_hint")}</p>}
+      {kind.httpToWebsockets && (
+        <p className="text-xs text-muted-foreground">{t("providers.http_to_websockets_hint")}</p>
+      )}
       {kind.cloak && <p className="text-xs text-muted-foreground">{t("providers.cloak_hint")}</p>}
       {kind.nativeToolSearch && (
         <p className="text-xs text-muted-foreground">{t("providers.native_tool_search_hint")}</p>
@@ -713,40 +788,87 @@ function EditDialog({
                   </Field>
                 </div>
                 {kind.endpoint === "vertex" && (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field id={`${p}-openapi`} label={t("providers.openapi")} hint={t("providers.openapi_hint")}>
-                      <Select
-                        items={[
-                          { value: "", label: t("providers.inherit") },
-                          { value: "true", label: t("common.enabled") },
-                          { value: "false", label: t("providers.disabled") },
-                        ]}
-                        value={form.openapi || null}
-                        onValueChange={(value) => update({ openapi: (value ?? "") as Form["openapi"] })}
-                      >
-                        <SelectTrigger id={`${p}-openapi`} className="w-40">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="">{t("providers.inherit")}</SelectItem>
-                          <SelectItem value="true">{t("common.enabled")}</SelectItem>
-                          <SelectItem value="false">{t("providers.disabled")}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </Field>
-                    <Field
-                      id={`${p}-openapi-location`}
-                      label={t("providers.openapi_location")}
-                      hint={t("providers.openapi_location_hint")}
-                    >
-                      <Input
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field id={`${p}-openapi`} label={t("providers.openapi")} hint={t("providers.openapi_hint")}>
+                        <Select
+                          items={[
+                            { value: "", label: t("providers.inherit") },
+                            { value: "true", label: t("common.enabled") },
+                            { value: "false", label: t("providers.disabled") },
+                          ]}
+                          value={form.openapi || null}
+                          onValueChange={(value) => update({ openapi: (value ?? "") as Form["openapi"] })}
+                        >
+                          <SelectTrigger id={`${p}-openapi`} className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="">{t("providers.inherit")}</SelectItem>
+                            <SelectItem value="true">{t("common.enabled")}</SelectItem>
+                            <SelectItem value="false">{t("providers.disabled")}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                      <Field
                         id={`${p}-openapi-location`}
-                        value={form.openapiLocation}
-                        placeholder="us-central1"
-                        onChange={(e) => update({ openapiLocation: e.target.value })}
+                        label={t("providers.openapi_location")}
+                        hint={t("providers.openapi_location_hint")}
+                      >
+                        <Input
+                          id={`${p}-openapi-location`}
+                          value={form.openapiLocation}
+                          placeholder="us-central1"
+                          onChange={(e) => update({ openapiLocation: e.target.value })}
+                        />
+                      </Field>
+                    </div>
+                    <div className="flex items-start justify-between gap-3 rounded-md border p-3">
+                      <div className="grid gap-1">
+                        <Label htmlFor={`${p}-stream-fc-args`}>{t("providers.stream_function_call_arguments")}</Label>
+                        <p className="text-xs text-muted-foreground">
+                          {t("providers.stream_function_call_arguments_hint")}
+                        </p>
+                      </div>
+                      <Switch
+                        id={`${p}-stream-fc-args`}
+                        checked={form.streamFunctionCallArguments}
+                        onCheckedChange={(checked) => update({ streamFunctionCallArguments: checked })}
                       />
-                    </Field>
-                  </div>
+                    </div>
+                  </>
+                )}
+                {kind.disableImageGeneration && (
+                  <Field
+                    id={`${p}-disable-image-gen`}
+                    label={t("providers.disable_image_generation")}
+                    hint={t("providers.disable_image_generation_hint")}
+                  >
+                    <Select
+                      items={DISABLE_IMAGE_GENERATION_MODES.map((mode) => ({
+                        value: mode,
+                        label: mode
+                          ? t(`config.fields.multimedia/disable-image-generation.options.${mode}` as never)
+                          : t("providers.inherit"),
+                      }))}
+                      value={form.disableImageGeneration || null}
+                      onValueChange={(value) =>
+                        update({ disableImageGeneration: (value ?? "") as DisableImageGeneration })
+                      }
+                    >
+                      <SelectTrigger id={`${p}-disable-image-gen`} className="w-48">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">{t("providers.inherit")}</SelectItem>
+                        {DISABLE_IMAGE_GENERATION_MODES.filter(Boolean).map((mode) => (
+                          <SelectItem key={mode} value={mode}>
+                            {t(`config.fields.multimedia/disable-image-generation.options.${mode}` as never)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
                 )}
                 {kind.allowVertexSignatures && (
                   <div className="flex items-start justify-between gap-3 rounded-md border p-3">

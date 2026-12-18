@@ -284,16 +284,44 @@ export function FieldsDialog({ target, onClose }: { target: AuthFile; onClose: (
                     />
                   </div>
                   {target.provider?.toLowerCase() === "codex" && (
+                    <>
+                      <div className="grid gap-1">
+                        <div className="flex items-center justify-between gap-3">
+                          <Label htmlFor="f-http-to-ws">{t("auth_files.field_http_to_websockets")}</Label>
+                          <Switch
+                            id="f-http-to-ws"
+                            checked={form.http_to_websockets}
+                            onCheckedChange={(checked) => update({ http_to_websockets: checked })}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">{t("auth_files.field_http_to_websockets_hint")}</p>
+                      </div>
+                      <div className="grid gap-1">
+                        <div className="flex items-center justify-between gap-3">
+                          <Label htmlFor="f-use-siwc">{t("auth_files.field_use_siwc")}</Label>
+                          <Switch
+                            id="f-use-siwc"
+                            checked={form.use_siwc}
+                            onCheckedChange={(checked) => update({ use_siwc: checked })}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">{t("auth_files.field_use_siwc_hint")}</p>
+                      </div>
+                    </>
+                  )}
+                  {target.provider?.toLowerCase() === "vertex" && (
                     <div className="grid gap-1">
                       <div className="flex items-center justify-between gap-3">
-                        <Label htmlFor="f-use-siwc">{t("auth_files.field_use_siwc")}</Label>
+                        <Label htmlFor="f-stream-fc-args">{t("auth_files.field_stream_function_call_arguments")}</Label>
                         <Switch
-                          id="f-use-siwc"
-                          checked={form.use_siwc}
-                          onCheckedChange={(checked) => update({ use_siwc: checked })}
+                          id="f-stream-fc-args"
+                          checked={form.stream_function_call_arguments}
+                          onCheckedChange={(checked) => update({ stream_function_call_arguments: checked })}
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">{t("auth_files.field_use_siwc_hint")}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("auth_files.field_stream_function_call_arguments_hint")}
+                      </p>
                     </div>
                   )}
                 </TabsContent>

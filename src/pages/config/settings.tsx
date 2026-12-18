@@ -238,6 +238,7 @@ export const GROUPS: ConfigGroup[] = [
           { endpoint: "routing/cooldown/disable-cooling", type: "bool" },
           { endpoint: "routing/cooldown/save-cooldown-status", type: "bool" },
           { endpoint: "routing/cooldown/transient-error-cooldown-seconds", type: "int" },
+          { endpoint: "routing/cooldown/status-code", type: "int", fallback: "0" },
         ],
       },
     ],
@@ -272,6 +273,7 @@ export const GROUPS: ConfigGroup[] = [
         items: [
           { endpoint: "client/codex/enable-apply-patch", type: "bool" },
           { endpoint: "client/codex/optimize-multi-agent-v2", type: "bool" },
+          { endpoint: "client/codex/extra-user-agents", type: "list" },
           { endpoint: "client/codex/web-search-result-cache/enabled", type: "bool" },
           { endpoint: "client/codex/web-search-result-cache/ttl", type: "text", fallback: "24h" },
           { endpoint: "client/codex/web-search-result-cache/limit", type: "int", fallback: "1024" },
@@ -306,6 +308,7 @@ export const GROUPS: ConfigGroup[] = [
           { endpoint: "upstream/claude/model-level-cooling", type: "bool" },
           { endpoint: "upstream/claude/tool-search", type: "bool" },
           { endpoint: "upstream/claude/server-side-fallback", type: "bool" },
+          { endpoint: "upstream/claude/upstream-request-compression", type: "bool", fallback: false },
           { endpoint: "upstream/claude/disable-claude-cloak-mode", type: "bool" },
           {
             endpoint: "upstream/claude/cloak/entrypoint",
@@ -321,6 +324,7 @@ export const GROUPS: ConfigGroup[] = [
             options: ["", "5m", "1h"],
             fallback: "",
           },
+          { endpoint: "upstream/claude/cloak/caller-system-as-reminder", type: "bool", fallback: false },
           { endpoint: "upstream/claude/disable-cloaking-model-list", type: "bool" },
           { endpoint: "upstream/claude/header-defaults/user-agent", type: "text" },
           { endpoint: "upstream/claude/header-defaults/package-version", type: "text" },
@@ -346,6 +350,14 @@ export const GROUPS: ConfigGroup[] = [
       {
         id: "xai",
         items: [{ endpoint: "upstream/xai/inject-x-search", type: "bool" }],
+      },
+      {
+        id: "meta",
+        items: [
+          { endpoint: "upstream/meta/connection-pool/enabled", type: "bool", fallback: false },
+          { endpoint: "upstream/meta/connection-pool/idle-conn-timeout", type: "text", fallback: "60s" },
+          { endpoint: "upstream/meta/connection-pool/max-idle-conns-per-host", type: "int", fallback: "2" },
+        ],
       },
     ],
   },
@@ -445,6 +457,14 @@ export const GROUPS: ConfigGroup[] = [
         ],
       },
       {
+        id: "google-ultra",
+        items: [
+          { endpoint: "oauth/providers/google-ultra/client-id", type: "text" },
+          { endpoint: "oauth/providers/google-ultra/client-secret", type: "text" },
+          { endpoint: "oauth/providers/google-ultra/client-version", type: "text" },
+        ],
+      },
+      {
         id: "devin",
         items: [
           { endpoint: "oauth/providers/devin/model-level-cooling", type: "bool", fallback: false },
@@ -461,6 +481,7 @@ export const GROUPS: ConfigGroup[] = [
       {
         id: "multimedia",
         items: [
+          { endpoint: "multimedia/codex-video", type: "bool", fallback: false },
           {
             endpoint: "multimedia/disable-image-generation",
             type: "select",

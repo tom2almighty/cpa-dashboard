@@ -72,3 +72,16 @@ test("排除模型按行解析,清空的请求头写成空值", () => {
   expect(patch.excluded_models).toEqual(["a", "b*"]);
   expect(patch.headers).toEqual({ "X-A": "", "X-B": "2" });
 });
+
+test("读写 http_to_websockets 与 stream_function_call_arguments", () => {
+  const fields = readFields({
+    "http-to-websockets": true,
+    "stream-function-call-arguments": true,
+  });
+  expect(fields.http_to_websockets).toBe(true);
+  expect(fields.stream_function_call_arguments).toBe(true);
+  expect(diffFields(empty, fields)).toEqual({
+    http_to_websockets: true,
+    stream_function_call_arguments: true,
+  });
+});

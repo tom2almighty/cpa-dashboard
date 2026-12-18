@@ -11,6 +11,8 @@ export type Fields = {
   weight: string;
   request_retry: string;
   websockets: boolean;
+  http_to_websockets: boolean;
+  stream_function_call_arguments: boolean;
   use_siwc: boolean;
   headers: string;
   timezone: string;
@@ -38,6 +40,16 @@ export function readFields(source: Record<string, unknown>): Fields {
     weight: text(source.weight),
     request_retry: text(source.request_retry ?? source["request-retry"]),
     websockets: source.websockets === true || source.websockets === "true",
+    http_to_websockets:
+      source.http_to_websockets === true ||
+      source.http_to_websockets === "true" ||
+      source["http-to-websockets"] === true ||
+      source["http-to-websockets"] === "true",
+    stream_function_call_arguments:
+      source.stream_function_call_arguments === true ||
+      source.stream_function_call_arguments === "true" ||
+      source["stream-function-call-arguments"] === true ||
+      source["stream-function-call-arguments"] === "true",
     use_siwc: source.use_siwc === true || source.use_siwc === "true",
     headers: Object.entries(headers)
       .map(([k, v]) => `${k}: ${v}`)
@@ -83,6 +95,9 @@ export function diffFields(before: Fields, after: Fields): Record<string, unknow
     if (before[key] !== after[key]) patch[key] = after[key].trim() ? Number(after[key]) : null;
   }
   if (before.websockets !== after.websockets) patch.websockets = after.websockets;
+  if (before.http_to_websockets !== after.http_to_websockets) patch.http_to_websockets = after.http_to_websockets;
+  if (before.stream_function_call_arguments !== after.stream_function_call_arguments)
+    patch.stream_function_call_arguments = after.stream_function_call_arguments;
   if (before.use_siwc !== after.use_siwc) patch.use_siwc = after.use_siwc;
   if (before.timezone !== after.timezone) patch.timezone = after.timezone.trim();
   if (before.model_aliases !== after.model_aliases)

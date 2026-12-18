@@ -26,9 +26,9 @@
    - OAuth 与认证文件通过 `/v8/management/credentials*` 接口统一操作（包括列出、上传、删除、下载与状态更新）。
    - 冷却状态与重置走 `/v8/management/routing/cooldown/reset`；释放会话亲和绑定走 `DELETE /v8/management/routing/session-affinity`（支持 `session_id` 或 `auth_index`/`name`）；静态模型目录读取走 `/v8/management/routing/model-definitions/:channel`，即时刷新走 `POST /v8/management/routing/model-definitions/refresh`。
    - 凭据列表的 `oauth_provider` 表示多入口插件实际登录的入口；内置提供商与单入口凭据不返回，展示与筛选时按入口识别。Claude OAuth 凭据在 v8 下还会按需返回 `organization_type` / `rate_limit_tier`，并在遇到 `account_on_hold` 时以 `disabled` + `status_message` / `refresh_error.code` 暴露停用原因。
-   - 续期异常读取 `requires_sign_in` / `renewal_state` / `recovery_stage`，需要重新登录不等于当前 access token 已不可用。全部内置 OAuth 提供商（Claude、Codex、Antigravity、Kimi、Kimi.ai、xAI、Devin、Copilot、Meta）的定向恢复复用 OAuth 流程并携带 `auth_index`（无索引时用 `name`）；`POST /v8/management/credentials/verify` 只在用户确认后触发真实推理，成功不能视为自动续期验证通过。
+   - 续期异常读取 `requires_sign_in` / `renewal_state` / `recovery_stage`，需要重新登录不等于当前 access token 已不可用。全部内置 OAuth 提供商（Claude、Codex、Antigravity、Google AI Ultra、Kimi、Kimi.ai、xAI、Devin、Copilot、Meta）的定向恢复复用 OAuth 流程并携带 `auth_index`（无索引时用 `name`）；`POST /v8/management/credentials/verify` 只在用户确认后触发真实推理，成功不能视为自动续期验证通过。
 3. **插件管理**：
-   - 插件列表、商店与安装统一走 `/v8/management/plugins*`；插件个性化配置走 `/v8/management/config/plugins/configs/<id>`。
+   - 插件列表、商店与安装统一走 `/v8/management/plugins*`；插件个性化配置走 `/v8/management/config/plugins/configs/<id>`；`GET /v8/management/plugins` 返回运行时 `fused`、`artifact_sha256`、`runtime_generation` 与活跃 `management_routes`。
    - `GET /plugins` 返回的名称、图标、菜单与配置字段经后端 `html.EscapeString` 处理，统一在 `src/lib/plugins.ts` 的 `fetchPlugins` 里还原一次，页面不得直接调用该接口拿原始数据。
 4. **前端数据约定**（`src/lib/api.ts`）：
    - 配置读取统一走 `configQuery`（`GET /config` 单一缓存，`CONFIG_KEY = ["config"]`），各页面用 `select` 取子树；任何配置写入后 invalidate `CONFIG_KEY`。
