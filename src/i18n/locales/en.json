@@ -426,6 +426,11 @@
     "add_key": "Add key",
     "key_placeholder": "sk-...",
     "key_proxy_placeholder": "Proxy for this key only; empty uses the group or global proxy",
+    "account_id": "Account ID",
+    "account_id_placeholder": "Optional, e.g. team-a",
+    "account_id_hint": "Optional default logical account identifier propagated to usage records, events, and plugin metadata without affecting deduplication or routing; individual keys can override it",
+    "key_account_id_placeholder": "Logical account ID for this key; empty inherits the group",
+    "key_account_id_named": "Logical account ID for key {{n}}",
     "weight": "Weight",
     "key_named": "Key {{n}}",
     "weight_named": "Weight for key {{n}}",
@@ -1246,7 +1251,7 @@
       },
       "oauth/providers/codex/header-defaults/user-agent": {
         "label": "Codex Default User-Agent",
-        "hint": "Official Codex User-Agent used when the client doesn't send one"
+        "hint": "Applies to Codex OAuth HTTP/SSE and WebSocket requests only (not api-keys.codex); overrides the built-in cloaking User-Agent while cloaking is enabled (Originator and downstream masking stay enforced), and takes precedence over client headers when disabled"
       },
       "multimedia/codex-video": {
         "label": "Codex Video Reads (Experimental)",

@@ -382,13 +382,22 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
           >
             <Trash2 />
           </Button>
-          <Input
-            value={row["proxy-url"]}
-            onChange={(e) => setRow(index, { "proxy-url": e.target.value })}
-            placeholder={t("providers.key_proxy_placeholder")}
-            aria-label={t("providers.key_proxy_named", { n: index + 1 })}
-            className="font-mono text-xs sm:col-span-3"
-          />
+          <div className="grid gap-2 sm:col-span-3 sm:grid-cols-2">
+            <Input
+              value={row["proxy-url"]}
+              onChange={(e) => setRow(index, { "proxy-url": e.target.value })}
+              placeholder={t("providers.key_proxy_placeholder")}
+              aria-label={t("providers.key_proxy_named", { n: index + 1 })}
+              className="font-mono text-xs"
+            />
+            <Input
+              value={row.accountId}
+              onChange={(e) => setRow(index, { accountId: e.target.value })}
+              placeholder={t("providers.key_account_id_placeholder")}
+              aria-label={t("providers.key_account_id_named", { n: index + 1 })}
+              className="font-mono text-xs"
+            />
+          </div>
           <div className="flex flex-wrap items-center gap-4 sm:col-span-3">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>{t("providers.connection_pool")}</span>
@@ -787,6 +796,15 @@ function EditDialog({
                     />
                   </Field>
                 </div>
+                <Field id={`${p}-account-id`} label={t("providers.account_id")} hint={t("providers.account_id_hint")}>
+                  <Input
+                    id={`${p}-account-id`}
+                    value={form.accountId}
+                    placeholder={t("providers.account_id_placeholder")}
+                    onChange={(e) => update({ accountId: e.target.value })}
+                    className="font-mono"
+                  />
+                </Field>
                 {kind.endpoint === "vertex" && (
                   <>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -922,19 +940,6 @@ function EditDialog({
                         onChange={(e) => update({ requestRetry: e.target.value })}
                       />
                     </Field>
-                  </div>
-                )}
-                {kind.allowVertexSignatures && (
-                  <div className="flex items-start justify-between gap-3 rounded-md border p-3">
-                    <div className="grid gap-1">
-                      <Label htmlFor={`${p}-vertex-sig`}>{t("providers.allow_vertex_signatures")}</Label>
-                      <p className="text-xs text-muted-foreground">{t("providers.allow_vertex_signatures_hint")}</p>
-                    </div>
-                    <Switch
-                      id={`${p}-vertex-sig`}
-                      checked={form.allowVertexSignatures}
-                      onCheckedChange={(checked) => update({ allowVertexSignatures: checked })}
-                    />
                   </div>
                 )}
                 {!kind.openai && (

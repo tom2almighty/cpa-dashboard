@@ -426,6 +426,11 @@
     "add_key": "添加密钥",
     "key_placeholder": "sk-...",
     "key_proxy_placeholder": "该密钥专用代理，留空使用分组或全局代理",
+    "account_id": "逻辑账号 ID",
+    "account_id_placeholder": "可选，例如 team-a",
+    "account_id_hint": "可选的分组默认账号标识，会透传到用量记录、事件与插件元数据，不影响去重或路由；单个密钥可单独覆盖",
+    "key_account_id_placeholder": "该密钥的逻辑账号 ID，留空继承分组",
+    "key_account_id_named": "第 {{n}} 个密钥的逻辑账号 ID",
     "weight": "权重",
     "key_named": "第 {{n}} 个密钥",
     "weight_named": "第 {{n}} 个密钥的权重",
@@ -1246,7 +1251,7 @@
       },
       "oauth/providers/codex/header-defaults/user-agent": {
         "label": "Codex 默认 User-Agent",
-        "hint": "客户端未提供时使用的官方 Codex User-Agent"
+        "hint": "仅作用于 Codex OAuth 的 HTTP/SSE 与 WebSocket 请求（不影响 api-keys.codex）；开启伪装时覆盖内置伪装 User-Agent（仍保留 Originator 与下游头遮蔽），关闭伪装时优先于客户端请求头"
       },
       "multimedia/codex-video": {
         "label": "Codex 视频读取（实验性）",

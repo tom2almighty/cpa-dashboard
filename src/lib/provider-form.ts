@@ -85,6 +85,7 @@ function writeDisableImageGeneration(value: DisableImageGeneration): boolean | s
 
 export type ProviderKey = {
   "api-key": string;
+  "account-id"?: string;
   weight?: number;
   "proxy-url"?: string;
   websockets?: boolean;
@@ -99,6 +100,7 @@ export type ProviderKey = {
 export type KeyRow = {
   id: string;
   "api-key": string;
+  accountId: string;
   weight: string;
   "proxy-url": string;
   websockets: boolean;
@@ -115,6 +117,7 @@ export type KeyRow = {
 
 export type Form = {
   name: string;
+  accountId: string;
   keys: KeyRow[];
   baseUrl: string;
   proxyUrl: string;
@@ -151,6 +154,7 @@ export function newKeyRow(): KeyRow {
   return {
     id: Math.random().toString(36).slice(2),
     "api-key": "",
+    accountId: "",
     weight: "",
     "proxy-url": "",
     websockets: false,
@@ -386,11 +390,13 @@ export function toForm(item: Json): Form {
   const connectionPool = (item["connection-pool"] ?? {}) as Json;
   return {
     name: str(item.name),
+    accountId: str(item["account-id"]),
     keys: keysList.map((k) => {
       const reminder = k.cloak?.["caller-system-as-reminder"];
       return {
         id: Math.random().toString(36).slice(2),
         "api-key": str(k["api-key"]),
+        accountId: str(k["account-id"]),
         weight: k.weight === undefined ? "" : str(k.weight),
         "proxy-url": str(k["proxy-url"]),
         websockets: k.websockets === true,
@@ -434,6 +440,8 @@ export function toForm(item: Json): Form {
 // 键级字段:空值表示删除该字段回退继承,其余按类型写入
 function applyKeyRow(kind: Kind, row: KeyRow, previous: Json | undefined): Json {
   const entry: Json = { ...previous, "api-key": row["api-key"].trim() };
+  if (row.accountId.trim()) entry["account-id"] = row.accountId.trim();
+  else delete entry["account-id"];
   if (row.weight.trim()) entry.weight = Number(row.weight.trim());
   else delete entry.weight;
   if (row["proxy-url"].trim()) entry["proxy-url"] = row["proxy-url"].trim();
@@ -498,6 +506,7 @@ export function fromForm(kind: Kind, form: Form, original: Json): Json {
   };
 
   set("name", form.name.trim() || undefined);
+  set("account-id", form.accountId.trim());
   // 按 api-key 匹配保留每个 key 上的其它字段(alpha-search、fingerprint-profile 等)
   const prevKeys = new Map(list<ProviderKey>(original.keys).map((k) => [str(k["api-key"]), k as Json]));
   set(

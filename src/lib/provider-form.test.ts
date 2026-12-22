@@ -30,6 +30,7 @@ const vertex = kindOf("vertex");
 const rows = (
   ...items: {
     key: string;
+    accountId?: string;
     weight?: string;
     proxy?: string;
     ws?: boolean;
@@ -42,6 +43,7 @@ const rows = (
   items.map((item) => ({
     ...newKeyRow(),
     "api-key": item.key,
+    accountId: item.accountId ?? "",
     weight: item.weight ?? "",
     "proxy-url": item.proxy ?? "",
     websockets: item.ws ?? false,
@@ -441,4 +443,39 @@ test("Vertex 读写 stream-function-call-arguments，其它渠道忽略", () => 
     fromForm(vertex, { ...parsed, streamFunctionCallArguments: false }, base)["stream-function-call-arguments"],
   ).toBeUndefined();
   expect(fromForm(claude, parsed, { keys: [{ "api-key": "k1" }] })["stream-function-call-arguments"]).toBeUndefined();
+});
+
+test("分组级与键级 account-id 读写、去空白与清空删除", () => {
+  for (const kind of [claude, vertex, openai]) {
+    const base = {
+      name: kind.openai ? "or" : "grp",
+      "base-url": "https://example.com/v1",
+      "account-id": "acct-group",
+      keys: [{ "api-key": "k1", "account-id": "acct-k1" }, { "api-key": "k2" }],
+    };
+    const parsed = toForm(base);
+    expect(parsed.accountId).toBe("acct-group");
+    expect(parsed.keys[0].accountId).toBe("acct-k1");
+    expect(parsed.keys[1].accountId).toBe("");
+
+    const trimmed = fromForm(
+      kind,
+      {
+        ...parsed,
+        accountId: "  acct-group-new  ",
+        keys: rows({ key: "k1", accountId: "  acct-k1-new  " }, { key: "k2", accountId: "   " }),
+      },
+      base,
+    );
+    expect(trimmed["account-id"]).toBe("acct-group-new");
+    expect(trimmed.keys).toEqual([{ "api-key": "k1", "account-id": "acct-k1-new" }, { "api-key": "k2" }]);
+
+    const cleared = fromForm(
+      kind,
+      { ...parsed, accountId: "  ", keys: rows({ key: "k1", accountId: "" }, { key: "k2" }) },
+      base,
+    );
+    expect(cleared["account-id"]).toBeUndefined();
+    expect(cleared.keys).toEqual([{ "api-key": "k1" }, { "api-key": "k2" }]);
+  }
 });
