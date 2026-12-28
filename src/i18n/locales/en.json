@@ -357,6 +357,9 @@
       "meta": "Device code login"
     },
     "login_success": "{{name}} login succeeded, auth file saved",
+    "saved_not_adopted": "{{name}} credentials saved, but runtime adoption did not complete",
+    "saved_not_adopted_detail": "{{name}} credentials saved, but runtime adoption failed: {{message}}",
+    "verification_failed": "{{name}} credentials loaded, but verification failed: {{message}}",
     "callback_submitted": "Callback submitted, waiting for CPA to complete login",
     "unknown_error": "Unknown error",
     "code_expires_in": "(expires in {{time}})",
@@ -1248,6 +1251,10 @@
       "upstream/claude/header-defaults/user-agent": {
         "label": "Claude Default User-Agent",
         "hint": "Baseline Claude Code CLI User-Agent used when the client doesn't send one"
+      },
+      "upstream/claude/header-defaults/min-native-version": {
+        "label": "Claude Min Native Version",
+        "hint": "Optional inclusive X.Y.Z floor in the User-Agent major/minor line for native client passthrough; defaults to the baseline (2.1.321 for 2.1.351/2.1.354)"
       },
       "oauth/providers/codex/header-defaults/user-agent": {
         "label": "Codex Default User-Agent",

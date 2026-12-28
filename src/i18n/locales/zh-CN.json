@@ -357,6 +357,9 @@
       "meta": "设备码登录"
     },
     "login_success": "{{name}} 登录成功，认证文件已保存",
+    "saved_not_adopted": "{{name}} 凭据已保存，但运行时尚未生效",
+    "saved_not_adopted_detail": "{{name}} 凭据已保存，但运行时加载失败：{{message}}",
+    "verification_failed": "{{name}} 凭据已加载，但推理校验失败：{{message}}",
     "callback_submitted": "回调已提交，等待 CPA 完成登录",
     "unknown_error": "未知错误",
     "code_expires_in": "（{{time}} 后过期）",
@@ -1248,6 +1251,10 @@
       "upstream/claude/header-defaults/user-agent": {
         "label": "Claude 默认 User-Agent",
         "hint": "客户端未携带时填补的 Claude Code CLI 基准 User-Agent"
+      },
+      "upstream/claude/header-defaults/min-native-version": {
+        "label": "Claude 最低原生客户端版本 (min-native-version)",
+        "hint": "可选，与 User-Agent 同主次版本线的 X.Y.Z 下限（含），独立于出站指纹控制原生客户端透传；默认取基准版本（2.1.351/2.1.354 默认保留 2.1.321）"
       },
       "oauth/providers/codex/header-defaults/user-agent": {
         "label": "Codex 默认 User-Agent",

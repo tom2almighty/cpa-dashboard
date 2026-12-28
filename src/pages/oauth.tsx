@@ -68,6 +68,35 @@ export function builtInProvider(provider: string | undefined): Provider | undefi
 
 type Session = { url: string; state: string; flow?: string; user_code?: string; expires_in?: number };
 
+export type OAuthStatusResponse = {
+  status: "wait" | "ok" | "error";
+  error?: string;
+  auth_id?: string;
+  saved?: boolean;
+  adopted?: boolean;
+  adoption_error?: string;
+  verification_error?: string;
+  recovery_stage?: string;
+  renewal_state?: string;
+  requires_sign_in?: boolean;
+  inference_verified?: boolean;
+  renewal_verified?: boolean;
+  quota_blocked?: boolean;
+};
+
+export function oauthCompletionToast(
+  data: OAuthStatusResponse,
+  target: boolean,
+): { level: "success" | "warning"; key: string; detail?: string } {
+  if (data.adopted === false) {
+    return { level: "warning", key: "oauth.saved_not_adopted", detail: data.adoption_error };
+  }
+  if (data.verification_error) {
+    return { level: "warning", key: "oauth.verification_failed", detail: data.verification_error };
+  }
+  return { level: "success", key: target ? "auth_files.recovery_adopted" : "oauth.login_success" };
+}
+
 function CopyButton({ text, label }: { text: string; label: string }) {
   const { t } = useI18n();
   const { copied, mark } = useCopiedState(1500);
@@ -134,9 +163,7 @@ export function ProviderCard({
   const status = useQuery({
     queryKey: ["oauth-status", session?.state],
     queryFn: () =>
-      api<{ status: "wait" | "ok" | "error"; error?: string }>(
-        `/v8/management/oauth/status?state=${encodeURIComponent(session?.state ?? "")}`,
-      ),
+      api<OAuthStatusResponse>(`/v8/management/oauth/status?state=${encodeURIComponent(session?.state ?? "")}`),
     enabled: Boolean(session?.state) && !expired,
     refetchInterval: (query) => (query.state.data?.status === "wait" || !query.state.data ? 2000 : false),
     refetchOnWindowFocus: false,
@@ -146,12 +173,24 @@ export function ProviderCard({
   const failed = status.data?.status === "error";
 
   useEffect(() => {
-    if (!done) return;
-    toast.success(t(target ? "auth_files.recovery_adopted" : "oauth.login_success", { name: provider.name }));
+    if (!done || !status.data) return;
+    const outcome = oauthCompletionToast(status.data, Boolean(target));
+    if (outcome.level === "warning") {
+      const key =
+        outcome.key === "oauth.saved_not_adopted" && outcome.detail ? "oauth.saved_not_adopted_detail" : outcome.key;
+      toast.warning(
+        t(key as never, {
+          name: provider.name,
+          ...(outcome.detail ? { message: outcome.detail } : {}),
+        }),
+      );
+    } else {
+      toast.success(t(outcome.key as never, { name: provider.name }));
+    }
     queryClient.invalidateQueries({ queryKey: CREDENTIALS_KEY });
     setSession(null);
     onComplete?.();
-  }, [done, provider.name, queryClient, t, target, onComplete]);
+  }, [done, status.data, provider.name, queryClient, t, target, onComplete]);
 
   const submit = useMutation({
     mutationFn: () =>

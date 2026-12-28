@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import i18n from "@/i18n";
 import type { AuthFile } from "@/lib/types";
-import { builtInProvider } from "../oauth";
+import { builtInProvider, oauthCompletionToast } from "../oauth";
 import { StatusCell } from "./dialogs";
 import { RenewalDetails } from "./recovery";
 
@@ -69,4 +69,39 @@ test("renders account_on_hold status badge for disabled Claude credentials", asy
   );
   expect(html).toContain("Account on hold");
   expect(html).toContain("Disabled");
+});
+
+test("oauthCompletionToast handles adoption and verification outcomes", () => {
+  expect(oauthCompletionToast({ status: "ok" }, false)).toEqual({
+    level: "success",
+    key: "oauth.login_success",
+  });
+  expect(oauthCompletionToast({ status: "ok" }, true)).toEqual({
+    level: "success",
+    key: "auth_files.recovery_adopted",
+  });
+  expect(oauthCompletionToast({ status: "ok", auth_id: "claude-a.json", saved: true, adopted: true }, false)).toEqual({
+    level: "success",
+    key: "oauth.login_success",
+  });
+  expect(
+    oauthCompletionToast(
+      { status: "ok", auth_id: "antigravity-a.json", saved: true, adopted: false, adoption_error: "watch lag" },
+      false,
+    ),
+  ).toEqual({
+    level: "warning",
+    key: "oauth.saved_not_adopted",
+    detail: "watch lag",
+  });
+  expect(
+    oauthCompletionToast(
+      { status: "ok", auth_id: "devin-a.json", saved: true, adopted: true, verification_error: "quota exceeded" },
+      true,
+    ),
+  ).toEqual({
+    level: "warning",
+    key: "oauth.verification_failed",
+    detail: "quota exceeded",
+  });
 });

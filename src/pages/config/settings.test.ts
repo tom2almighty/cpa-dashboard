@@ -443,3 +443,18 @@ test("readPath 读取新增 Cooldown/Codex/Claude/Meta/Google Ultra/Multimedia �
   expect(readPath(cfg, "oauth/providers/google-ultra/client-version")).toBe("app/1.0");
   expect(readPath(cfg, "multimedia/codex-video")).toBe(true);
 });
+
+test("readPath 支持 Claude header-defaults min-native-version canonical 与历史别名", () => {
+  expect(
+    readPath(
+      { upstream: { claude: { "header-defaults": { "min-native-version": "2.1.321" } } } },
+      "upstream/claude/header-defaults/min-native-version",
+    ),
+  ).toBe("2.1.321");
+  expect(
+    readPath(
+      { oauth: { providers: { claude: { "header-defaults": { "min-native-version": "2.1.321" } } } } },
+      "upstream/claude/header-defaults/min-native-version",
+    ),
+  ).toBe("2.1.321");
+});
