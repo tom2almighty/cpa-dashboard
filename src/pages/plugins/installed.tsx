@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Globe, Settings2, Trash2 } from "lucide-react";
+import { ExternalLink, Globe, RefreshCw, Settings2, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyRow, SkeletonRows } from "@/components/table-rows";
@@ -20,7 +20,14 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/i18n/context";
 import { ApiError, api, configPath, errorText } from "@/lib/api";
-import { fetchPlugins, PLUGIN_MUTATION_KEY, PLUGINS_KEY, type Plugin, resolvePluginMenuUrl } from "@/lib/plugins";
+import {
+  fetchPlugins,
+  PLUGIN_MUTATION_KEY,
+  PLUGINS_KEY,
+  type Plugin,
+  refreshPluginModels,
+  resolvePluginMenuUrl,
+} from "@/lib/plugins";
 import { ConfigDialog, PluginViewerDialog } from "./plugin-config";
 import { GithubIcon, PluginLogo, refreshPlugins } from "./shared";
 
@@ -61,6 +68,24 @@ export function Installed() {
     },
   });
 
+  const refreshModels = useMutation({
+    mutationKey: PLUGIN_MUTATION_KEY,
+    mutationFn: (p: Plugin) => refreshPluginModels(p.id),
+    onSuccess: (res, p) => {
+      toast.success(
+        t("plugins.models_refreshed", {
+          name: p.metadata?.name || p.id,
+          models: res.registered_models,
+          auths: res.refreshed_auths,
+        }),
+      );
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ["cpa", "model-definitions"] });
+      void queryClient.invalidateQueries({ queryKey: ["cpa", "v1-models"] });
+    },
+  });
+
   if (isError) {
     return (
       <p role="alert" className="text-sm text-destructive">
@@ -83,7 +108,7 @@ export function Installed() {
             <TableHead>{t("plugins.th_version")}</TableHead>
             <TableHead>{t("plugins.th_status")}</TableHead>
             <TableHead className="w-24">{t("plugins.th_switch")}</TableHead>
-            <TableHead className="w-24">
+            <TableHead className="w-32">
               <span className="sr-only">{t("plugins.th_actions")}</span>
             </TableHead>
           </TableRow>
@@ -206,7 +231,19 @@ export function Installed() {
                     })}
                   />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right whitespace-nowrap">
+                  {p.effective_enabled && !p.fused && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={refreshModels.isPending && refreshModels.variables?.id === p.id}
+                      aria-label={t("plugins.refresh_models_named", { name: p.metadata?.name || p.id })}
+                      title={t("plugins.refresh_models")}
+                      onClick={() => refreshModels.mutate(p)}
+                    >
+                      {refreshModels.isPending && refreshModels.variables?.id === p.id ? <Spinner /> : <RefreshCw />}
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon-sm"

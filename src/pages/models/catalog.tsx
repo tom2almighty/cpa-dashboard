@@ -9,11 +9,15 @@ import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/i18n/context";
 import { api, errorText } from "@/lib/api";
+import type { PluginModelRefreshResult } from "@/lib/plugins";
 import { CHANNELS, SuggestInput, useCatalog } from "./shared";
 
 // ---------- 模型目录 ----------
 
-type CatalogRefreshResult = { changed_providers?: string[] };
+type CatalogRefreshResult = {
+  changed_providers?: string[];
+  plugins?: PluginModelRefreshResult[];
+};
 
 export function Catalog() {
   const { t } = useI18n();
@@ -21,14 +25,30 @@ export function Catalog() {
   const [channel, setChannel] = useState(CHANNELS[0]);
   const { data, isPending, isError, error } = useCatalog(channel);
   const refresh = useMutation({
-    mutationFn: () => api<CatalogRefreshResult>("/v8/management/routing/model-definitions/refresh", { method: "POST" }),
+    mutationFn: () =>
+      api<CatalogRefreshResult>("/v8/management/routing/model-definitions/refresh", {
+        method: "POST",
+        body: { include_plugins: true },
+      }),
     onSuccess: (result) => {
       const changed = result.changed_providers ?? [];
-      toast.success(
-        changed.length
-          ? t("models.catalog_refreshed_changed", { providers: changed.join(", ") })
-          : t("models.catalog_refreshed"),
-      );
+      const plugins = result.plugins ?? [];
+      const pluginModels = plugins.reduce((sum, item) => sum + item.registered_models, 0);
+      if (changed.length > 0 && plugins.length > 0) {
+        toast.success(
+          t("models.catalog_refreshed_changed_with_plugins", {
+            providers: changed.join(", "),
+            plugins: plugins.length,
+            models: pluginModels,
+          }),
+        );
+      } else if (changed.length > 0) {
+        toast.success(t("models.catalog_refreshed_changed", { providers: changed.join(", ") }));
+      } else if (plugins.length > 0) {
+        toast.success(t("models.catalog_refreshed_plugins", { plugins: plugins.length, models: pluginModels }));
+      } else {
+        toast.success(t("models.catalog_refreshed"));
+      }
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["cpa", "model-definitions"] });

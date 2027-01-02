@@ -191,9 +191,22 @@ export function normalizePlugin(plugin: Plugin): Plugin {
   };
 }
 
+export type PluginModelRefreshResult = {
+  status?: string;
+  plugin_id: string;
+  refreshed_auths: number;
+  registered_models: number;
+};
+
 export async function fetchPlugins(): Promise<PluginsResponse> {
   const data = await api<PluginsResponse>("/v8/management/plugins");
   return data.plugins ? { ...data, plugins: data.plugins.map(normalizePlugin) } : data;
+}
+
+export function refreshPluginModels(pluginId: string): Promise<PluginModelRefreshResult> {
+  return api<PluginModelRefreshResult>(`/v8/management/plugins/${encodeURIComponent(pluginId)}/models/refresh`, {
+    method: "POST",
+  });
 }
 
 /** 插件资源页挂在 /v0/resource/plugins/<id>/ 下，结合 CPA 服务地址解析完整访问 URL */

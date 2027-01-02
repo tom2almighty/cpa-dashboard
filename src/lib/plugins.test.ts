@@ -1,12 +1,19 @@
-import { expect, test } from "vitest";
+import { afterAll, expect, test } from "vitest";
 import {
   decodePluginText,
   normalizePlugin,
   pluginOAuthIdentifiers,
   pluginOAuthProviders,
+  refreshPluginModels,
   resolvePluginAsset,
   resolvePluginMenuUrl,
 } from "./plugins";
+
+const originalFetch = globalThis.fetch;
+
+afterAll(() => {
+  globalThis.fetch = originalFetch;
+});
 
 test("resolvePluginMenuUrl 解析插件相对路径与绝对路径", () => {
   expect(resolvePluginMenuUrl("cpa-usage-stats", "/dashboard")).toBe("/v0/resource/plugins/cpa-usage-stats/dashboard");
@@ -129,4 +136,22 @@ test("resolvePluginAsset 解析网络与本地图片资产", () => {
   expect(resolvePluginAsset("https://example.com/logo.svg")).toBe("https://example.com/logo.svg");
   expect(resolvePluginAsset("data:image/svg+xml;base64,abc")).toBe("data:image/svg+xml;base64,abc");
   expect(resolvePluginAsset("/assets/logo.png")).toBe("/assets/logo.png");
+});
+
+test("refreshPluginModels 向插件模型刷新端点发送 POST 请求", async () => {
+  const requests: { url: string; method?: string }[] = [];
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    requests.push({ url: String(input), method: init?.method });
+    return new Response(
+      JSON.stringify({ status: "ok", plugin_id: "my/plugin", refreshed_auths: 2, registered_models: 8 }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+  }) as typeof fetch;
+
+  const result = await refreshPluginModels("my/plugin");
+  expect(requests).toEqual([{ url: "/v8/management/plugins/my%2Fplugin/models/refresh", method: "POST" }]);
+  expect(result).toEqual({ status: "ok", plugin_id: "my/plugin", refreshed_auths: 2, registered_models: 8 });
 });
