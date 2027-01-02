@@ -243,7 +243,7 @@ function MemberRow({
         onPointerCancel={onDisarmHandle}
         style={{ WebkitUserSelect: "none" }}
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground touch-none select-none transition-colors",
+          "flex size-6 shrink-0 touch-none select-none items-center justify-center rounded text-muted-foreground transition-colors",
           member.locked
             ? "cursor-not-allowed opacity-40"
             : "cursor-grab hover:bg-muted hover:text-foreground active:cursor-grabbing",
@@ -258,24 +258,24 @@ function MemberRow({
 
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span className="truncate text-sm font-medium" title={member.name}>
+          <span className="truncate font-medium text-sm" title={member.name}>
             {member.name}
           </span>
-          <Badge variant="outline" className="hidden shrink-0 text-xs font-normal sm:inline-flex">
+          <Badge variant="outline" className="hidden shrink-0 font-normal text-xs sm:inline-flex">
             {familyLabel(member.family)}
           </Badge>
           {member.prefix && (
-            <Badge variant="outline" className="hidden shrink-0 font-mono text-xs font-normal md:inline-flex">
+            <Badge variant="outline" className="hidden shrink-0 font-mono font-normal text-xs md:inline-flex">
               {member.prefix}
             </Badge>
           )}
           {member.locked && (
-            <Badge variant="secondary" className="hidden shrink-0 text-xs font-normal sm:inline-flex">
+            <Badge variant="secondary" className="hidden shrink-0 font-normal text-xs sm:inline-flex">
               {t("routing.runtime_only")}
             </Badge>
           )}
           {priorityChanged && (
-            <Badge variant="outline" className="shrink-0 border-primary/40 font-mono text-xs font-normal text-primary">
+            <Badge variant="outline" className="shrink-0 border-primary/40 font-mono font-normal text-primary text-xs">
               P{member.priority} → P{plannedPriority}
             </Badge>
           )}
@@ -283,12 +283,12 @@ function MemberRow({
         {(member.detail || (state && state !== "serving")) && (
           <div className="mt-0.5 flex min-w-0 items-center gap-2">
             {state && state !== "serving" && (
-              <span className="shrink-0 text-xs text-muted-foreground sm:hidden">
+              <span className="shrink-0 text-muted-foreground text-xs sm:hidden">
                 {stateLabel ?? t(`routing.state_${state}` as never)}
               </span>
             )}
             {member.detail && (
-              <p className="truncate font-mono text-xs text-muted-foreground" title={member.detail}>
+              <p className="truncate font-mono text-muted-foreground text-xs" title={member.detail}>
                 {member.detail}
               </p>
             )}
@@ -298,7 +298,7 @@ function MemberRow({
 
       {/* 状态指示（与 AuthFilesPage 一致） */}
       {state === "serving" ? (
-        <span className="hidden shrink-0 items-center gap-1.5 text-xs text-foreground sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1.5 text-foreground text-xs sm:inline-flex">
           <span aria-hidden className="size-2 rounded-full bg-success" />
           {t("routing.state_serving")}
         </span>
@@ -306,7 +306,7 @@ function MemberRow({
         state && (
           <Badge
             variant="outline"
-            className={cn("hidden shrink-0 text-xs font-normal sm:inline-flex", MEMBER_STATE_BADGE[state])}
+            className={cn("hidden shrink-0 font-normal text-xs sm:inline-flex", MEMBER_STATE_BADGE[state])}
           >
             {stateLabel ?? t(`routing.state_${state}` as never)}
           </Badge>
@@ -322,7 +322,7 @@ function MemberRow({
               style={{ width: `${Math.min(100, Math.max(4, share))}%` }}
             />
           </div>
-          <span className="w-10 text-right font-mono text-xs tabular-nums text-muted-foreground">{share}%</span>
+          <span className="w-10 text-right font-mono text-muted-foreground text-xs tabular-nums">{share}%</span>
         </div>
       )}
 
@@ -347,7 +347,7 @@ function MemberRow({
           aria-label={`${member.name} · ${t("routing.move_up")}`}
           title={t("routing.move_up")}
           onClick={() => onStep("up")}
-          className="text-muted-foreground opacity-60 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"
+          className="text-muted-foreground opacity-60 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
         >
           <ArrowUp />
         </Button>
@@ -360,7 +360,7 @@ function MemberRow({
           aria-label={`${member.name} · ${t("routing.move_down")}`}
           title={t("routing.move_down")}
           onClick={() => onStep("down")}
-          className="text-muted-foreground opacity-60 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100"
+          className="text-muted-foreground opacity-60 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:opacity-100"
         >
           <ArrowDown />
         </Button>
@@ -433,7 +433,7 @@ function MemberRow({
                         disabled={disabled}
                         onClick={() => onMove({ kind: "tier", tierId: tier.id })}
                       >
-                        <span className="font-mono text-xs text-muted-foreground">P{p}</span>
+                        <span className="font-mono text-muted-foreground text-xs">P{p}</span>
                         <span>{t("routing.move_to_tier_item", { index: index + 1, priority: p })}</span>
                       </DropdownMenuItem>
                     );
@@ -669,12 +669,12 @@ export function TierLadder({
           className={cn(
             "absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md transition-all",
             draggingActive ? "h-6" : "h-2",
-            hovered && valid && "border border-dashed border-primary bg-primary/10",
-            !hovered && draggingActive && "border border-dashed border-primary/30 bg-primary/[0.03]",
+            hovered && valid && "border border-primary border-dashed bg-primary/10",
+            !hovered && draggingActive && "border border-primary/30 border-dashed bg-primary/[0.03]",
           )}
         >
           {hovered && valid && (
-            <span className="px-2 text-xs font-medium text-primary">
+            <span className="px-2 font-medium text-primary text-xs">
               {t("routing.drop_new_tier", { index: resultingTierNumber(index) })}
             </span>
           )}
@@ -685,7 +685,7 @@ export function TierLadder({
 
   if (tiers.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+      <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
         {t("routing.empty")}
       </div>
     );
@@ -693,7 +693,7 @@ export function TierLadder({
 
   if (visibleTiers.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
         <p>{t("routing.no_match")}</p>
         {isFiltered && (
           <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
@@ -741,14 +741,14 @@ export function TierLadder({
                       TIER_HEADER_CLASS[route?.state ?? "standby"],
                     )}
                   >
-                    <span className="flex h-7 min-w-10 shrink-0 items-center justify-center rounded-md bg-muted px-2 font-mono text-xs font-semibold text-foreground">
+                    <span className="flex h-7 min-w-10 shrink-0 items-center justify-center rounded-md bg-muted px-2 font-mono font-semibold text-foreground text-xs">
                       {priority === undefined ? "P?" : `P${priority}`}
                     </span>
                     <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                      <h3 className="truncate text-sm font-medium">
+                      <h3 className="truncate font-medium text-sm">
                         {t("routing.tier_heading", { index: tierIndex + 1 })}
                       </h3>
-                      <span className="text-xs tabular-nums text-muted-foreground">
+                      <span className="text-muted-foreground text-xs tabular-nums">
                         {isFiltered && memberKeys.length !== tier.memberKeys.length
                           ? t("routing.tier_count_filtered", {
                               shown: memberKeys.length,
@@ -757,14 +757,14 @@ export function TierLadder({
                           : t("routing.tier_count", { count: tier.memberKeys.length })}
                       </span>
                       {hovered && valid && (
-                        <Badge variant="secondary" className="text-xs font-normal text-primary">
+                        <Badge variant="secondary" className="font-normal text-primary text-xs">
                           {t("routing.drop_join_tier", { index: tierIndex + 1 })}
                         </Badge>
                       )}
                     </div>
                     <Badge
                       variant="outline"
-                      className={cn("shrink-0 text-xs font-normal", TIER_BADGE_CLASS[route?.state ?? "standby"])}
+                      className={cn("shrink-0 font-normal text-xs", TIER_BADGE_CLASS[route?.state ?? "standby"])}
                     >
                       {tierStateText(route?.state, Boolean(model))}
                     </Badge>

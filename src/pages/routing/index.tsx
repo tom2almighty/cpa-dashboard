@@ -420,7 +420,7 @@ export function RoutingPage() {
     return (
       <>
         {header}
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-destructive text-sm">
           {t("routing.load_failed", { message: errorText(loadError) })}
         </p>
       </>
@@ -514,7 +514,7 @@ export function RoutingPage() {
                 onChange={(event) => setKeyword(event.target.value)}
                 placeholder={t("routing.search_placeholder")}
                 aria-label={t("routing.search_label")}
-                className="w-44 pl-8 pr-8 text-xs sm:w-52"
+                className="w-44 px-8 text-xs sm:w-52"
               />
               {keyword && (
                 <button
@@ -549,7 +549,7 @@ export function RoutingPage() {
           <div className="flex shrink-0 items-center gap-2">
             {dirty && plan ? (
               <>
-                <Badge variant="secondary" className="px-2 py-0.5 text-xs font-normal tabular-nums">
+                <Badge variant="secondary" className="px-2 py-0.5 font-normal text-xs tabular-nums">
                   {t("routing.unsaved", { count: plan.changes.length })}
                 </Badge>
                 <Button
@@ -576,7 +576,7 @@ export function RoutingPage() {
               </>
             ) : (
               catalogLoading && (
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground text-xs">
                   <Spinner className="size-3.5" />
                   {t("routing.loading_catalog")}
                 </span>
@@ -586,22 +586,22 @@ export function RoutingPage() {
         </div>
 
         {/* 路由裁决摘要行 */}
-        <div className="mt-2 flex items-center justify-between gap-3 border-t border-border/60 pt-2">
+        <div className="mt-2 flex items-center justify-between gap-3 border-border/60 border-t pt-2">
           <div className="flex min-w-0 items-center gap-2" title={activeMembers.join(", ") || undefined}>
             <span
               aria-hidden
               className={cn("size-2 shrink-0 rounded-full", preview?.hasActive ? "bg-success" : "bg-warning")}
             />
-            <p className={cn("truncate text-xs text-muted-foreground", !preview?.hasActive && "text-warning")}>
+            <p className={cn("truncate text-muted-foreground text-xs", !preview?.hasActive && "text-warning")}>
               {previewText}
             </p>
             {activeTier >= 0 && (
-              <Badge variant="secondary" className="hidden shrink-0 text-xs font-normal sm:inline-flex">
+              <Badge variant="secondary" className="hidden shrink-0 font-normal text-xs sm:inline-flex">
                 {t(`routing.strategy_${strategyKey(draft.settings.strategy)}` as never)}
               </Badge>
             )}
           </div>
-          <span className="hidden shrink-0 items-center gap-1.5 text-xs text-muted-foreground xl:inline-flex">
+          <span className="hidden shrink-0 items-center gap-1.5 text-muted-foreground text-xs xl:inline-flex">
             <GripVertical className="size-3.5" aria-hidden />
             {t("routing.drag_hint")}
           </span>
@@ -620,7 +620,7 @@ export function RoutingPage() {
       {planError && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+          className="mb-4 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-destructive text-xs"
         >
           {planError instanceof RoutingPriorityError ? t("routing.priority_error") : errorText(planError)}
         </div>

@@ -371,7 +371,7 @@ export function AuthFilesPage() {
       />
 
       {isError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-destructive text-sm">
           {t("auth_files.load_accounts_failed", { message: errorText(error) })}
         </p>
       ) : (
@@ -419,7 +419,7 @@ export function AuthFilesPage() {
                   aria-label={t("auth_files.search_label")}
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
-                  className="w-56 pl-8 pr-8"
+                  className="w-56 px-8"
                 />
                 {keyword && (
                   <button
@@ -526,7 +526,7 @@ export function AuthFilesPage() {
                       <div className="truncate font-medium" title={accountName(f)}>
                         {accountName(f)}
                       </div>
-                      <div className="truncate text-xs text-muted-foreground" title={f.note || f.name}>
+                      <div className="truncate text-muted-foreground text-xs" title={f.note || f.name}>
                         {f.note || (accountName(f) !== f.name ? f.name : "")}
                       </div>
                     </TableCell>

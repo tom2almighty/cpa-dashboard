@@ -78,7 +78,7 @@ export function AvailableModels() {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground text-sm">
             <Trans
               i18nKey="models.available_hint"
               components={{ code: <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs" /> }}
@@ -126,11 +126,11 @@ export function AvailableModels() {
       {isPending ? (
         <Skeleton className="h-40" />
       ) : isError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-destructive text-sm">
           {t("models.fetch_failed", { message: errorText(error) })}
         </p>
       ) : models.length === 0 ? (
-        <p className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
           {search.trim() ? t("models.no_matching_models") : t("models.no_available")}
         </p>
       ) : (
@@ -147,7 +147,7 @@ export function AvailableModels() {
                 <span className="flex min-w-0 items-baseline gap-1.5">
                   <span className="truncate">{id}</span>
                   {displayName && (
-                    <span className="truncate font-sans text-xs text-muted-foreground">{displayName}</span>
+                    <span className="truncate font-sans text-muted-foreground text-xs">{displayName}</span>
                   )}
                 </span>
                 {copied === id ? (

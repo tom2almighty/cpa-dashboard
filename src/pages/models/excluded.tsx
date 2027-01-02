@@ -134,8 +134,8 @@ export function ExcludedDialog({
 
           <div className="flex items-center justify-between gap-2 border-b pb-2">
             <div>
-              <Label className="text-sm font-medium">{t("models.rules_label")}</Label>
-              <p className="text-xs text-muted-foreground">{t("models.rules_hint")}</p>
+              <Label className="font-medium text-sm">{t("models.rules_label")}</Label>
+              <p className="text-muted-foreground text-xs">{t("models.rules_hint")}</p>
             </div>
             <div className="flex items-center gap-1.5">
               <Button
@@ -176,7 +176,7 @@ export function ExcludedDialog({
                 className="min-h-56 font-mono text-xs leading-relaxed"
                 placeholder={"gpt-5-codex-mini\n*-mini\nclaude-3-haiku*"}
               />
-              <p className="text-xs text-muted-foreground">{t("models.rules_text_hint")}</p>
+              <p className="text-muted-foreground text-xs">{t("models.rules_text_hint")}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -189,7 +189,7 @@ export function ExcludedDialog({
                     <button
                       type="button"
                       onClick={() => setRules([])}
-                      className="text-xs text-destructive hover:underline cursor-pointer"
+                      className="cursor-pointer text-destructive text-xs hover:underline"
                     >
                       {t("models.clear_all")}
                     </button>
@@ -197,7 +197,7 @@ export function ExcludedDialog({
                 </div>
 
                 {rules.length === 0 ? (
-                  <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+                  <div className="rounded-lg border border-dashed p-4 text-center text-muted-foreground text-xs">
                     {t("models.no_rules")}
                   </div>
                 ) : (
@@ -205,13 +205,13 @@ export function ExcludedDialog({
                     {rules.map((rule) => (
                       <span
                         key={rule}
-                        className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 font-mono text-xs text-destructive"
+                        className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 font-mono text-destructive text-xs"
                       >
                         <span>{rule}</span>
                         <button
                           type="button"
                           onClick={() => removeRule(rule)}
-                          className="hover:opacity-75 cursor-pointer"
+                          className="cursor-pointer hover:opacity-75"
                           aria-label={t("models.remove_rule_aria", { rule })}
                         >
                           <X className="size-3" />
@@ -234,7 +234,7 @@ export function ExcludedDialog({
                     }
                   }}
                   placeholder={t("models.custom_rule_placeholder")}
-                  className="h-8 text-xs font-mono"
+                  className="h-8 font-mono text-xs"
                 />
                 <Button
                   type="button"
@@ -261,7 +261,7 @@ export function ExcludedDialog({
                     <button
                       type="button"
                       onClick={handleExcludeAllUpstream}
-                      className="text-xs text-primary hover:underline cursor-pointer"
+                      className="cursor-pointer text-primary text-xs hover:underline"
                     >
                       {t("models.exclude_all")}
                     </button>
@@ -271,24 +271,24 @@ export function ExcludedDialog({
                 {catalog.isPending ? (
                   <Skeleton className="h-24 w-full" />
                 ) : upstreamModels.length === 0 ? (
-                  <div className="rounded-lg border border-dashed py-6 text-center text-xs text-muted-foreground">
+                  <div className="rounded-lg border border-dashed py-6 text-center text-muted-foreground text-xs">
                     {t("models.no_catalog")}
                   </div>
                 ) : (
                   <>
                     <div className="relative">
-                      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
+                      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder={t("models.filter_candidates")}
-                        className="h-7 pl-7 text-xs font-mono"
+                        className="h-7 pl-7 font-mono text-xs"
                       />
                     </div>
 
                     <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto rounded-lg border p-2.5">
                       {filteredUpstream.length === 0 ? (
-                        <p className="w-full text-center text-xs text-muted-foreground py-2">{t("models.no_match")}</p>
+                        <p className="w-full py-2 text-center text-muted-foreground text-xs">{t("models.no_match")}</p>
                       ) : (
                         filteredUpstream.map((m) => {
                           const isExcluded = rules.includes(m);
@@ -297,10 +297,10 @@ export function ExcludedDialog({
                               key={m}
                               type="button"
                               onClick={() => toggleModel(m)}
-                              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-xs transition-colors cursor-pointer border ${
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 font-mono text-xs transition-colors ${
                                 isExcluded
-                                  ? "border-destructive/40 bg-destructive/15 text-destructive font-medium"
-                                  : "border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
+                                  ? "border-destructive/40 bg-destructive/15 font-medium text-destructive"
+                                  : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                               }`}
                               title={isExcluded ? t("models.click_unexclude") : t("models.click_exclude")}
                             >
@@ -346,7 +346,7 @@ export function Excluded() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive text-sm">
         {t("models.load_failed", { message: errorText(error) })}
       </p>
     );
@@ -355,7 +355,7 @@ export function Excluded() {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{t("models.desc_excluded")}</p>
+        <p className="text-muted-foreground text-sm">{t("models.desc_excluded")}</p>
         <Button onClick={() => setEditing({ provider: "", models: [] })}>
           <Plus />
           {t("models.add_excluded")}

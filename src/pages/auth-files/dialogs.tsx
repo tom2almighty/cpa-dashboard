@@ -41,7 +41,7 @@ export function StatusCell({ file: f }: { file: AuthFile }) {
           <Badge variant="destructive" className="w-fit">
             {t("auth_files.status_tos_violation")}
           </Badge>
-          <span className="text-xs text-muted-foreground">{t("auth_files.status_disabled")}</span>
+          <span className="text-muted-foreground text-xs">{t("auth_files.status_disabled")}</span>
         </span>
       );
     }
@@ -51,7 +51,7 @@ export function StatusCell({ file: f }: { file: AuthFile }) {
           <Badge variant="destructive" className="w-fit">
             {t("auth_files.status_account_on_hold")}
           </Badge>
-          <span className="text-xs text-muted-foreground">{t("auth_files.status_disabled")}</span>
+          <span className="text-muted-foreground text-xs">{t("auth_files.status_disabled")}</span>
         </span>
       );
     }
@@ -81,7 +81,7 @@ export function StatusCell({ file: f }: { file: AuthFile }) {
         <Badge variant="destructive" className="w-fit">
           {credWide ? t("auth_files.scope_credential") : t("auth_files.models_count", { count: modelCount })}
         </Badge>
-        {earliestSec > 0 && <span className="text-xs text-muted-foreground">~{earliestSec}s</span>}
+        {earliestSec > 0 && <span className="text-muted-foreground text-xs">~{earliestSec}s</span>}
       </span>
     );
   }
@@ -93,7 +93,7 @@ export function StatusCell({ file: f }: { file: AuthFile }) {
           {t("auth_files.status_auth_error")}
         </Badge>
         {f.status_message && (
-          <span className="max-w-48 truncate text-xs text-muted-foreground">{f.status_message}</span>
+          <span className="max-w-48 truncate text-muted-foreground text-xs">{f.status_message}</span>
         )}
       </span>
     );
@@ -132,11 +132,11 @@ export function ModelsDialog({ target, onClose }: { target: AuthFile; onClose: (
         {isPending ? (
           <Skeleton className="h-48" />
         ) : isError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-destructive text-sm">
             {t("overview.load_failed", { message: errorText(error) })}
           </p>
         ) : data.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">{t("auth_files.no_models")}</p>
+          <p className="py-8 text-center text-muted-foreground text-sm">{t("auth_files.no_models")}</p>
         ) : (
           <ul className="max-h-[60svh] divide-y overflow-y-auto rounded-lg border">
             {data.map((m) => (
@@ -198,7 +198,7 @@ export function FieldsDialog({ target, onClose }: { target: AuthFile; onClose: (
           <DialogTitle>{t("auth_files.save_properties", { name: accountName(target) })}</DialogTitle>
         </DialogHeader>
         {source.isError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-destructive text-sm">
             {t("overview.load_failed", { message: errorText(source.error) })}
           </p>
         ) : !form ? (
@@ -272,7 +272,7 @@ export function FieldsDialog({ target, onClose }: { target: AuthFile; onClose: (
                         placeholder={t("auth_files.timezone_placeholder")}
                         onChange={(e) => update({ timezone: e.target.value })}
                       />
-                      <p className="text-xs text-muted-foreground">{t("auth_files.timezone_hint")}</p>
+                      <p className="text-muted-foreground text-xs">{t("auth_files.timezone_hint")}</p>
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-3">
@@ -294,7 +294,7 @@ export function FieldsDialog({ target, onClose }: { target: AuthFile; onClose: (
                             onCheckedChange={(checked) => update({ http_to_websockets: checked })}
                           />
                         </div>
-                        <p className="text-xs text-muted-foreground">{t("auth_files.field_http_to_websockets_hint")}</p>
+                        <p className="text-muted-foreground text-xs">{t("auth_files.field_http_to_websockets_hint")}</p>
                       </div>
                       <div className="grid gap-1">
                         <div className="flex items-center justify-between gap-3">
@@ -305,7 +305,7 @@ export function FieldsDialog({ target, onClose }: { target: AuthFile; onClose: (
                             onCheckedChange={(checked) => update({ use_siwc: checked })}
                           />
                         </div>
-                        <p className="text-xs text-muted-foreground">{t("auth_files.field_use_siwc_hint")}</p>
+                        <p className="text-muted-foreground text-xs">{t("auth_files.field_use_siwc_hint")}</p>
                       </div>
                     </>
                   )}
@@ -319,7 +319,7 @@ export function FieldsDialog({ target, onClose }: { target: AuthFile; onClose: (
                           onCheckedChange={(checked) => update({ stream_function_call_arguments: checked })}
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-muted-foreground text-xs">
                         {t("auth_files.field_stream_function_call_arguments_hint")}
                       </p>
                     </div>
@@ -408,7 +408,7 @@ export function VertexDialog({ onClose }: { onClose: () => void }) {
               accept=".json,application/json"
               onChange={(e) => setPicked(e.target.files?.[0] ?? null)}
             />
-            <p className="text-xs text-muted-foreground">{t("auth_files.service_account_hint")}</p>
+            <p className="text-muted-foreground text-xs">{t("auth_files.service_account_hint")}</p>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="v-location">{t("auth_files.region")}</Label>
@@ -450,7 +450,7 @@ export function DetailsDialog({ target, onClose }: { target: AuthFile; onClose: 
           <div className="grid grid-cols-2 gap-2 rounded-lg border p-3">
             <div>
               <span className="text-muted-foreground">{t("auth_files.file_name")}</span>
-              <p className="font-mono font-medium">{target.name}</p>
+              <p className="font-medium font-mono">{target.name}</p>
             </div>
             <div>
               <span className="text-muted-foreground">{t("auth_files.provider_label")}</span>
@@ -603,7 +603,7 @@ export function DetailsDialog({ target, onClose }: { target: AuthFile; onClose: 
                         ({t(`auth_files.cooldown_reasons.${c.reason}`, { defaultValue: c.reason })})
                       </span>
                     </div>
-                    <span className="font-mono tabular-nums text-muted-foreground">
+                    <span className="font-mono text-muted-foreground tabular-nums">
                       {t("auth_files.remaining_seconds", { seconds: c.remaining_seconds })}
                     </span>
                   </div>
@@ -767,13 +767,13 @@ export function SiwcBindDialog({ target, onClose }: { target: AuthFile; onClose:
         </DialogHeader>
 
         {start.isPending ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="flex items-center gap-2 text-muted-foreground text-sm">
             <Spinner />
             {t("auth_files.siwc_starting")}
           </p>
         ) : start.isError ? (
           <div className="grid justify-start gap-3">
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-destructive text-sm">
               {t("auth_files.siwc_start_failed", { message: errorText(start.error) })}
             </p>
             <Button variant="outline" size="sm" onClick={restart}>
@@ -812,13 +812,13 @@ export function SiwcBindDialog({ target, onClose }: { target: AuthFile; onClose:
                   {t("auth_files.siwc_submit_callback")}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">{t("auth_files.siwc_callback_hint")}</p>
+              <p className="text-muted-foreground text-xs">{t("auth_files.siwc_callback_hint")}</p>
             </form>
 
             <p
               role="status"
               className={
-                failed || expired ? "text-sm text-destructive" : "flex items-center gap-2 text-sm text-muted-foreground"
+                failed || expired ? "text-destructive text-sm" : "flex items-center gap-2 text-muted-foreground text-sm"
               }
             >
               {failed ? (

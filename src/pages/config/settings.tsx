@@ -781,7 +781,7 @@ function SettingsState({ children }: { children: React.ReactNode }) {
 
   if (error)
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive text-sm">
         {t("config.yaml.load_failed", { message: errorText(error) })}
       </p>
     );
@@ -807,7 +807,7 @@ function SettingsSection({ groupId, section }: { groupId: string; section: Confi
   const { t } = useI18n();
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-medium">{t(`config.sections.${groupId}.${section.id}` as never)}</h3>
+      <h3 className="font-medium text-sm">{t(`config.sections.${groupId}.${section.id}` as never)}</h3>
       <SettingList items={section.items} />
     </section>
   );
@@ -824,14 +824,14 @@ export function SettingsGroup({ groupId }: { groupId: string }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">{t(`config.groups.${group.id}` as never)}</p>
+      <p className="text-muted-foreground text-sm">{t(`config.groups.${group.id}` as never)}</p>
       <SettingsState>
         {nested ? (
           <Tabs defaultValue={sections[0].id} className="gap-4">
-            <div className="overflow-x-auto no-scrollbar">
+            <div className="no-scrollbar overflow-x-auto">
               <TabsList variant="line" className="h-8 w-max">
                 {sections.map((section) => (
-                  <TabsTrigger key={section.id} value={section.id} className="h-8 px-2.5 text-xs sm:text-sm shrink-0">
+                  <TabsTrigger key={section.id} value={section.id} className="h-8 shrink-0 px-2.5 text-xs sm:text-sm">
                     {t(`config.sections.${group.id}.${section.id}` as never)}
                   </TabsTrigger>
                 ))}
@@ -854,7 +854,7 @@ export function SettingsGroup({ groupId }: { groupId: string }) {
       {group.link && (
         <Link
           to={group.link.to}
-          className="inline-block text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="inline-block text-muted-foreground text-xs underline underline-offset-4 hover:text-foreground"
         >
           {t(group.link.labelKey as never)}
         </Link>

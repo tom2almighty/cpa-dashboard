@@ -86,7 +86,7 @@ export function DualModeField<T>({
             placeholder={placeholder}
             className={textClassName}
           />
-          {data === null && <p className="text-xs text-destructive">{invalidHint}</p>}
+          {data === null && <p className="text-destructive text-xs">{invalidHint}</p>}
         </div>
       )}
     </div>

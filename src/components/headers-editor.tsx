@@ -52,7 +52,7 @@ export function HeadersEditor({ id, value, onChange, label, hint }: HeadersEdito
     <div className="grid gap-2">
       <div>
         <Label htmlFor={id}>{label}</Label>
-        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{hint}</p>
+        <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{hint}</p>
       </div>
 
       {/* 与页面其它位置一致的 tabs 切换：可视化逐行编辑 / 文本批量编辑 */}
@@ -68,7 +68,7 @@ export function HeadersEditor({ id, value, onChange, label, hint }: HeadersEdito
         />
       ) : (
         <div className="grid gap-1.5">
-          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 text-xs font-medium text-muted-foreground">
+          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 font-medium text-muted-foreground text-xs">
             <span>{t("providers.header_name")}</span>
             <span>{t("providers.header_value")}</span>
             <span className="w-7" />

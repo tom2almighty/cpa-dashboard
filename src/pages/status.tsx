@@ -28,9 +28,9 @@ function needsAttention(f: AuthFile): boolean {
 function Stat({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
     <div className="min-w-0 py-1 sm:px-6 sm:first:pl-0">
-      <div className="text-sm text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">{value}</div>
-      {detail && <div className="mt-1 truncate text-sm text-muted-foreground">{detail}</div>}
+      <div className="text-muted-foreground text-sm">{label}</div>
+      <div className="mt-1 font-semibold text-2xl tabular-nums tracking-tight md:text-3xl">{value}</div>
+      {detail && <div className="mt-1 truncate text-muted-foreground text-sm">{detail}</div>}
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function StatusPage() {
       <>
         <PageHeader title={t("overview.title")} />
         {isError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-destructive text-sm">
             {t("overview.load_failed", { message: error?.message ?? "" })}
           </p>
         ) : (
@@ -154,17 +154,17 @@ export function StatusPage() {
             <h2 id="distribution-title" className="font-medium">
               {t("overview.account_distribution")}
             </h2>
-            <Link to="/auth-files" className="text-sm text-muted-foreground hover:text-foreground hover:underline">
+            <Link to="/auth-files" className="text-muted-foreground text-sm hover:text-foreground hover:underline">
               {t("overview.all_auth_files")}
             </Link>
           </div>
           {byProvider.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">{t("overview.no_accounts")}</p>
+            <p className="py-8 text-center text-muted-foreground text-sm">{t("overview.no_accounts")}</p>
           ) : (
             <ul className="divide-y">
               {byProvider.map(([provider, g]) => (
                 <li key={provider} className="flex items-center gap-4 py-2.5">
-                  <span className="w-28 truncate text-sm font-medium" title={provider}>
+                  <span className="w-28 truncate font-medium text-sm" title={provider}>
                     {provider}
                   </span>
                   <div aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-primary/20">
@@ -187,7 +187,7 @@ export function StatusPage() {
             {t("overview.needs_attention")}
           </h2>
           {attention.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">{t("overview.all_accounts_healthy")}</p>
+            <p className="py-8 text-center text-muted-foreground text-sm">{t("overview.all_accounts_healthy")}</p>
           ) : (
             <ul className="divide-y">
               {attention.map((f) => (
@@ -195,7 +195,7 @@ export function StatusPage() {
                   <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium">{accountName(f)}</span>
+                      <span className="truncate font-medium text-sm">{accountName(f)}</span>
                       <Badge variant="destructive">
                         {f.disabled && (f.status_message === "tos_violation" || f.tos_appeal_url)
                           ? t("auth_files.status_tos_violation")
@@ -209,7 +209,7 @@ export function StatusPage() {
                       </Badge>
                     </div>
                     {f.status_message && (
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{f.status_message}</p>
+                      <p className="mt-0.5 line-clamp-2 text-muted-foreground text-xs">{f.status_message}</p>
                     )}
                   </div>
                 </li>

@@ -88,7 +88,7 @@ export function Installed() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive text-sm">
         {t("plugins.load_failed", { message: errorText(error) })}
       </p>
     );
@@ -97,7 +97,7 @@ export function Installed() {
   return (
     <>
       {data?.plugins_enabled === false && (
-        <p role="alert" className="mb-4 text-sm text-muted-foreground">
+        <p role="alert" className="mb-4 text-muted-foreground text-sm">
           {t("plugins.plugins_disabled")}
         </p>
       )}
@@ -126,9 +126,9 @@ export function Installed() {
                     <PluginLogo src={p.logo || p.metadata?.logo} name={p.metadata?.name || p.id} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <div className="font-medium truncate">{p.metadata?.name || p.id}</div>
+                        <div className="truncate font-medium">{p.metadata?.name || p.id}</div>
                         {p.supports_oauth && (
-                          <Badge variant="outline" className="text-xs font-normal">
+                          <Badge variant="outline" className="font-normal text-xs">
                             OAuth
                           </Badge>
                         )}
@@ -143,13 +143,13 @@ export function Installed() {
                             rel="noreferrer"
                             title={t("plugins.view_repo")}
                             aria-label={t("plugins.view_repo")}
-                            className="inline-flex text-muted-foreground hover:text-foreground transition-colors"
+                            className="inline-flex text-muted-foreground transition-colors hover:text-foreground"
                           >
                             <GithubIcon className="size-3.5" />
                           </a>
                         )}
                       </div>
-                      <div className="text-xs text-muted-foreground truncate">
+                      <div className="truncate text-muted-foreground text-xs">
                         {p.id}
                         {p.metadata?.author && ` · by ${p.metadata.author}`}
                       </div>
@@ -167,7 +167,7 @@ export function Installed() {
                           >
                             <button
                               type="button"
-                              className="flex items-center gap-1.5 px-2.5 py-1 text-left font-medium hover:text-primary cursor-pointer"
+                              className="flex cursor-pointer items-center gap-1.5 px-2.5 py-1 text-left font-medium hover:text-primary"
                               title={m.description || label}
                               onClick={() =>
                                 setViewingResource({
@@ -213,7 +213,7 @@ export function Installed() {
                     {p.registered && typeof p.priority === "number" && (
                       <Badge
                         variant="outline"
-                        className="font-mono text-xs font-normal"
+                        className="font-mono font-normal text-xs"
                         title={t("plugins.priority_hint")}
                       >
                         {t("plugins.priority_badge", { priority: p.priority })}
@@ -231,7 +231,7 @@ export function Installed() {
                     })}
                   />
                 </TableCell>
-                <TableCell className="text-right whitespace-nowrap">
+                <TableCell className="whitespace-nowrap text-right">
                   {p.effective_enabled && !p.fused && (
                     <Button
                       variant="ghost"

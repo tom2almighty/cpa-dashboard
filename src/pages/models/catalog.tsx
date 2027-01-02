@@ -59,7 +59,7 @@ export function Catalog() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{t("models.catalog_hint")}</p>
+        <p className="text-muted-foreground text-sm">{t("models.catalog_hint")}</p>
         <div className="flex items-center gap-2">
           {/* 渠道既可能是内置渠道，也可能是插件执行器注册的 provider，故允许直接输入 */}
           <div className="w-44 shrink-0">
@@ -107,8 +107,8 @@ export function Catalog() {
               <TableRow key={m.id}>
                 {/* 模型 ID 本身可能很长，窄屏把显示名称与提供方折到它下面，避免整表横向滚动 */}
                 <TableCell className="font-mono text-sm">
-                  <span className="block break-all whitespace-normal">{m.id}</span>
-                  <span className="mt-0.5 block font-sans text-xs font-normal text-muted-foreground sm:hidden">
+                  <span className="block whitespace-normal break-all">{m.id}</span>
+                  <span className="mt-0.5 block font-normal font-sans text-muted-foreground text-xs sm:hidden">
                     {[m.display_name, m.owned_by].filter(Boolean).join(" · ")}
                   </span>
                   {m.supports_web_search && (

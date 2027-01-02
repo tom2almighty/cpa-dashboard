@@ -36,7 +36,7 @@ function AliasField({
 }) {
   return (
     <div className={inline ? "flex items-center justify-between gap-2 sm:contents" : "grid gap-1 sm:contents"}>
-      <span className="text-xs text-muted-foreground sm:hidden">{label}</span>
+      <span className="text-muted-foreground text-xs sm:hidden">{label}</span>
       {children}
     </div>
   );
@@ -118,7 +118,7 @@ export function AliasDialog({
             </div>
           )}
           <div className="grid gap-2">
-            <div className={`hidden gap-2 px-1 text-xs text-muted-foreground sm:grid ${columns}`}>
+            <div className={`hidden gap-2 px-1 text-muted-foreground text-xs sm:grid ${columns}`}>
               <span>{t("models.upstream_model")}</span>
               <span>{t("models.alias_name")}</span>
               <span>{t("models.display_name")}</span>
@@ -221,7 +221,7 @@ export function AliasDialog({
               {t("models.add_row")}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{t("models.alias_hint")}</p>
+          <p className="text-muted-foreground text-xs">{t("models.alias_hint")}</p>
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
@@ -247,7 +247,7 @@ export function Aliases() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive text-sm">
         {t("models.load_failed", { message: errorText(error) })}
       </p>
     );
@@ -256,7 +256,7 @@ export function Aliases() {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{t("models.desc_alias")}</p>
+        <p className="text-muted-foreground text-sm">{t("models.desc_alias")}</p>
         <Button onClick={() => setEditing({ channel: "", aliases: [] })}>
           <Plus />
           {t("models.add_alias")}
@@ -265,7 +265,7 @@ export function Aliases() {
       {isPending ? (
         <Skeleton className="h-40" />
       ) : data.length === 0 ? (
-        <p className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
           {t("models.no_aliases")}
         </p>
       ) : (
@@ -297,11 +297,11 @@ export function Aliases() {
                       */}
                       <TableCell className="font-mono text-sm">
                         <span className="block">{a.alias}</span>
-                        <span className="mt-0.5 block font-sans text-xs font-normal break-all whitespace-normal text-muted-foreground sm:hidden">
+                        <span className="mt-0.5 block whitespace-normal break-all font-normal font-sans text-muted-foreground text-xs sm:hidden">
                           {[a.name, a["display-name"]].filter(Boolean).join(" · ")}
                         </span>
                       </TableCell>
-                      <TableCell className="hidden font-mono text-sm text-muted-foreground sm:table-cell">
+                      <TableCell className="hidden font-mono text-muted-foreground text-sm sm:table-cell">
                         {a.name}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">{a["display-name"] || "—"}</TableCell>

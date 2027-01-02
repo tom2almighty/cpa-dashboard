@@ -185,12 +185,12 @@ export function ApiKeysPage() {
 
       <div className="space-y-4">
         <div className="flex flex-col gap-3 rounded-lg border bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="whitespace-nowrap font-medium text-muted-foreground text-xs">
               {t("api_keys.base_url")}:
             </span>
-            <div className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1 min-w-0">
-              <code className="truncate font-mono text-xs text-foreground font-semibold">{cpaBaseUrl}</code>
+            <div className="inline-flex min-w-0 items-center gap-1.5 rounded-md border bg-background px-2.5 py-1">
+              <code className="truncate font-mono font-semibold text-foreground text-xs">{cpaBaseUrl}</code>
               <Button
                 variant="ghost"
                 size="icon-xs"
@@ -198,11 +198,11 @@ export function ApiKeysPage() {
                 title={t("api_keys.copy_base_url")}
                 aria-label={t("api_keys.copy_base_url")}
               >
-                {copied === cpaBaseUrl ? <Check className="text-primary size-3.5" /> : <Copy className="size-3.5" />}
+                {copied === cpaBaseUrl ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
               </Button>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             {keys.length > 0 && (
               <Button variant="ghost" size="xs" onClick={toggleShowAll} className="text-muted-foreground">
                 {showAll ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
@@ -217,27 +217,27 @@ export function ApiKeysPage() {
         {isPending ? (
           <Skeleton className="h-32 w-full" />
         ) : isError ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-destructive text-sm">
             {t("api_keys.load_failed", { message: errorText(error) })}
           </p>
         ) : (
-          <ul className="divide-y rounded-lg border min-w-0 overflow-hidden">
+          <ul className="min-w-0 divide-y overflow-hidden rounded-lg border">
             {pageItems.map((key) => {
               const testCmd = `curl ${cpaBaseUrl}/models \\\n  -H "Authorization: Bearer ${key}"`;
               return (
                 <li
                   key={key}
-                  className="flex flex-col gap-2.5 px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3 min-w-0 hover:bg-muted/30 transition-colors"
+                  className="flex min-w-0 flex-col gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:gap-3"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                     <KeyRound className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <code className="truncate font-mono text-xs sm:text-sm min-w-0 flex-1">
+                    <code className="min-w-0 flex-1 truncate font-mono text-xs sm:text-sm">
                       {visibleKeys[key] ? key : maskKey(key)}
                     </code>
                     {notes[key] ? (
                       <Badge
                         variant="outline"
-                        className="cursor-pointer text-xs font-normal hover:border-primary/60 shrink-0"
+                        className="shrink-0 cursor-pointer font-normal text-xs hover:border-primary/60"
                         title={t("api_keys.click_to_edit_note")}
                         onClick={() => {
                           setEditingNoteKey(key);
@@ -249,7 +249,7 @@ export function ApiKeysPage() {
                     ) : (
                       <button
                         type="button"
-                        className="shrink-0 text-xs text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                        className="shrink-0 cursor-pointer text-muted-foreground text-xs hover:text-foreground hover:underline"
                         onClick={() => {
                           setEditingNoteKey(key);
                           setEditingNoteValue("");
@@ -259,7 +259,7 @@ export function ApiKeysPage() {
                       </button>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 self-end sm:self-auto shrink-0">
+                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                     <Button
                       variant="ghost"
                       size="icon-xs"
@@ -323,7 +323,7 @@ export function ApiKeysPage() {
               );
             })}
             {keys.length === 0 && (
-              <li className="py-8 text-center text-sm text-muted-foreground">{t("api_keys.empty_keys")}</li>
+              <li className="py-8 text-center text-muted-foreground text-sm">{t("api_keys.empty_keys")}</li>
             )}
           </ul>
         )}
@@ -415,8 +415,8 @@ export function ApiKeysPage() {
               <DialogHeader>
                 <DialogTitle>{t("api_keys.edit_note_title")}</DialogTitle>
               </DialogHeader>
-              <div className="py-4 space-y-2">
-                <code className="text-xs text-muted-foreground block font-mono">{maskKey(editingNoteKey)}</code>
+              <div className="space-y-2 py-4">
+                <code className="block font-mono text-muted-foreground text-xs">{maskKey(editingNoteKey)}</code>
                 <Input
                   value={editingNoteValue}
                   onChange={(e) => setEditingNoteValue(e.target.value)}
@@ -442,13 +442,13 @@ export function ApiKeysPage() {
                 <DialogTitle>{t("api_keys.batch_add_title")}</DialogTitle>
                 <DialogDescription>{t("api_keys.batch_add_desc")}</DialogDescription>
               </DialogHeader>
-              <div className="py-4 space-y-3">
+              <div className="space-y-3 py-4">
                 <Textarea
                   value={batchText}
                   onChange={(e) => setBatchText(e.target.value)}
                   placeholder={t("api_keys.batch_add_placeholder")}
                   rows={6}
-                  className="font-mono text-xs min-h-32"
+                  className="min-h-32 font-mono text-xs"
                   autoFocus
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

@@ -164,7 +164,7 @@ function VersionCardContent() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-        <p className="text-xs text-muted-foreground">{t("version.desc")}</p>
+        <p className="text-muted-foreground text-xs">{t("version.desc")}</p>
         <Button variant="outline" size="sm" onClick={handleCheckUpdates} disabled={checking}>
           {checking ? <Spinner className="size-3.5" /> : <RefreshCw className="size-3.5" />}
           {checking ? t("version.checking") : t("version.check_now")}
@@ -178,7 +178,7 @@ function VersionCardContent() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Sparkles className="size-4 text-primary" />
-                <CardTitle className="text-sm font-medium">{t("version.panel_version")}</CardTitle>
+                <CardTitle className="font-medium text-sm">{t("version.panel_version")}</CardTitle>
                 <Button
                   variant="ghost"
                   size="icon-xs"
@@ -191,13 +191,13 @@ function VersionCardContent() {
                 </Button>
               </div>
               {panelHasUpdate ? (
-                <Badge variant="default" className="text-xs h-5 gap-1">
+                <Badge variant="default" className="h-5 gap-1 text-xs">
                   <ArrowUpCircle className="size-3" />
                   {t("version.update_available")}
                 </Badge>
               ) : (
                 panelUpToDate && (
-                  <Badge variant="outline" className="text-xs h-5 text-muted-foreground gap-1">
+                  <Badge variant="outline" className="h-5 gap-1 text-muted-foreground text-xs">
                     <CheckCircle2 className="size-3 text-muted-foreground" />
                     {t("version.up_to_date")}
                   </Badge>
@@ -209,25 +209,25 @@ function VersionCardContent() {
           <CardContent className="flex flex-1 flex-col gap-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("version.running_version")}</span>
-              <span className="font-mono font-medium">{currentVersion || t("version.unknown")}</span>
+              <span className="font-medium font-mono">{currentVersion || t("version.unknown")}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("version.latest_release")}</span>
-              <span className="font-mono font-medium">
+              <span className="font-medium font-mono">
                 {panelLatest || (panelError ? t("version.check_failed") : t("version.checking"))}
               </span>
             </div>
             {panelError && <p className="wrap-break-word text-destructive">{panelError}</p>}
 
             {panelHasUpdate && (
-              <div className="mt-auto rounded-lg border border-border bg-muted/40 p-2.5 space-y-2">
+              <div className="mt-auto space-y-2 rounded-lg border border-border bg-muted/40 p-2.5">
                 <p className="font-medium text-foreground">
                   {t("version.found_new_version")} {panelLatest}！
                 </p>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-muted-foreground text-xs leading-relaxed">
                   <Trans
                     i18nKey="version.auto_update_hint"
-                    components={{ code: <code className="text-foreground font-mono" /> }}
+                    components={{ code: <code className="font-mono text-foreground" /> }}
                   />
                 </p>
                 <div className="flex flex-wrap gap-2 pt-0.5">
@@ -262,7 +262,7 @@ function VersionCardContent() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Info className="size-4 text-primary" />
-                <CardTitle className="text-sm font-medium">{t("version.cpa_version")}</CardTitle>
+                <CardTitle className="font-medium text-sm">{t("version.cpa_version")}</CardTitle>
                 <Button
                   variant="ghost"
                   size="icon-xs"
@@ -275,13 +275,13 @@ function VersionCardContent() {
                 </Button>
               </div>
               {cpaHasUpdate ? (
-                <Badge variant="default" className="text-xs h-5 gap-1">
+                <Badge variant="default" className="h-5 gap-1 text-xs">
                   <ArrowUpCircle className="size-3" />
                   {t("version.update_available")}
                 </Badge>
               ) : (
                 cpaUpToDate && (
-                  <Badge variant="outline" className="text-xs h-5 text-muted-foreground gap-1">
+                  <Badge variant="outline" className="h-5 gap-1 text-muted-foreground text-xs">
                     <CheckCircle2 className="size-3 text-muted-foreground" />
                     {t("version.up_to_date")}
                   </Badge>
@@ -293,11 +293,11 @@ function VersionCardContent() {
           <CardContent className="flex flex-1 flex-col gap-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("version.running_version")}</span>
-              <span className="font-mono font-medium">{cpaCurrent || t("version.unknown")}</span>
+              <span className="font-medium font-mono">{cpaCurrent || t("version.unknown")}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">{t("version.latest_release")}</span>
-              <span className="font-mono font-medium">
+              <span className="font-medium font-mono">
                 {cpaLatest || (cpaError ? t("version.check_failed") : t("version.checking"))}
               </span>
             </div>
@@ -305,7 +305,7 @@ function VersionCardContent() {
               <div className="flex items-center justify-between gap-2">
                 <span className="shrink-0 text-muted-foreground">{t("version.server_id")}</span>
                 <span className="flex min-w-0 items-center gap-1">
-                  <span className="truncate font-mono font-medium" title={cpaServerId}>
+                  <span className="truncate font-medium font-mono" title={cpaServerId}>
                     {cpaServerId}
                   </span>
                   <Button
@@ -333,7 +333,7 @@ function VersionCardContent() {
             {cpaError && <p className="wrap-break-word text-destructive">{cpaError}</p>}
 
             {cpaHasUpdate && (
-              <div className="mt-auto rounded-lg border border-border bg-muted/40 p-2.5 space-y-2">
+              <div className="mt-auto space-y-2 rounded-lg border border-border bg-muted/40 p-2.5">
                 <p className="font-medium text-foreground">{t("version.cpa_upgrade_to", { version: cpaLatest })}</p>
                 <Button
                   variant="outline"

@@ -106,7 +106,7 @@ function LogRow({ entry }: { entry: LogEntry }) {
       {/* 单行用 whitespace-pre 而不是 nowrap:访问日志靠源头的空格对齐,nowrap 会把连续空格压掉 */}
       <span
         className={`min-w-0 flex-1 ${
-          multiline ? "whitespace-pre-wrap wrap-break-word" : "overflow-hidden whitespace-pre text-ellipsis"
+          multiline ? "wrap-break-word whitespace-pre-wrap" : "overflow-hidden text-ellipsis whitespace-pre"
         }`}
         title={multiline ? undefined : entry.message}
       >
@@ -117,7 +117,7 @@ function LogRow({ entry }: { entry: LogEntry }) {
                 <button
                   type="button"
                   onClick={() => entry.requestId && downloadRequestLog(entry.requestId)}
-                  className="mr-2 rounded-sm text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="mr-2 rounded-sm text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 />
               }
             >
@@ -255,7 +255,7 @@ function LiveLogs() {
   if (fileLoggingDisabled(error)) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-center">
-        <p className="text-sm text-muted-foreground">{t("logs.file_logging_disabled")}</p>
+        <p className="text-muted-foreground text-sm">{t("logs.file_logging_disabled")}</p>
         <Button onClick={() => enable.mutate()} disabled={enable.isPending}>
           {t("logs.enable_file_logging")}
         </Button>
@@ -274,7 +274,7 @@ function LiveLogs() {
             onChange={(e) => setKeyword(e.target.value)}
             placeholder={t("logs.search")}
             aria-label={t("logs.search")}
-            className="pl-8 pr-8 text-xs"
+            className="px-8 text-xs"
           />
           {keyword && (
             <button
@@ -305,7 +305,7 @@ function LiveLogs() {
           ))}
         </ToggleGroup>
         <div className="ml-auto flex items-center gap-2">
-          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-muted-foreground text-sm">
             <span
               aria-hidden
               className={`size-2 rounded-full ${live ? "bg-success motion-safe:animate-pulse" : "bg-muted-foreground/40"}`}
@@ -340,7 +340,7 @@ function LiveLogs() {
         </div>
       </div>
       {error && (
-        <p role="alert" className="mb-2 text-sm text-destructive">
+        <p role="alert" className="mb-2 text-destructive text-sm">
           {t("logs.load_failed", { message: errorText(error) })}
         </p>
       )}
@@ -358,13 +358,13 @@ function LiveLogs() {
           className="h-[calc(100svh-17rem)] min-h-80 overflow-auto rounded-lg border bg-muted/20 py-2 font-mono text-xs leading-5"
         >
           {shown.length === 0 ? (
-            <p className="py-16 text-center font-sans text-sm text-muted-foreground">
+            <p className="py-16 text-center font-sans text-muted-foreground text-sm">
               {entries.length === 0 ? t("logs.empty") : t("logs.no_match")}
             </p>
           ) : (
             <>
               {hiddenCount > 0 && (
-                <div className="flex items-center justify-center gap-2 py-2 font-sans text-xs text-muted-foreground">
+                <div className="flex items-center justify-center gap-2 py-2 font-sans text-muted-foreground text-xs">
                   <span>{t("logs.hidden_earlier", { count: formatInteger(hiddenCount) })}</span>
                   <Button
                     type="button"
@@ -390,7 +390,7 @@ function LiveLogs() {
           </Button>
         )}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+      <p className="mt-2 text-muted-foreground text-xs tabular-nums">
         {t("logs.shown_count", {
           shown: formatInteger(shown.length),
           total: formatInteger(entries.length),
@@ -445,10 +445,10 @@ function RequestLogs() {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <Label htmlFor="request-log" className="text-sm font-medium">
+            <Label htmlFor="request-log" className="font-medium text-sm">
               {t("logs.request_log_full")}
             </Label>
-            <p className="mt-1 text-sm text-muted-foreground">{t("logs.request_log_full_desc")}</p>
+            <p className="mt-1 text-muted-foreground text-sm">{t("logs.request_log_full_desc")}</p>
           </div>
           <Switch
             id="request-log"
@@ -478,7 +478,7 @@ function RequestLogs() {
         <h2 id="error-files-title" className="mb-3 font-medium">
           {t("logs.error_logs")}
         </h2>
-        {requestLog && <p className="mb-3 text-sm text-muted-foreground">{t("logs.error_logs_hint")}</p>}
+        {requestLog && <p className="mb-3 text-muted-foreground text-sm">{t("logs.error_logs_hint")}</p>}
         <Table>
           <TableHeader>
             <TableRow>

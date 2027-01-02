@@ -38,7 +38,7 @@ export function Pagination({
   return (
     <nav
       aria-label={t("pagination.label")}
-      className="mt-4 flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+      className="mt-4 flex flex-col gap-2 text-muted-foreground text-sm sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span>{t("pagination.total", { total })}</span>
@@ -82,7 +82,7 @@ export function Pagination({
         >
           <ChevronLeft className="size-4" />
         </Button>
-        <span className="tabular-nums px-1 text-xs sm:text-sm">
+        <span className="px-1 text-xs tabular-nums sm:text-sm">
           {page} / {pageCount}
         </span>
         <Button

@@ -138,7 +138,7 @@ export function PluginLogo({ src, name, size = "md" }: { src?: string; name: str
   if (resolved) {
     return (
       <div
-        className={`relative flex items-center justify-center shrink-0 border bg-muted/30 p-1 overflow-hidden shadow-2xs ${dim}`}
+        className={`relative flex shrink-0 items-center justify-center overflow-hidden border bg-muted/30 p-1 shadow-2xs ${dim}`}
       >
         <img src={resolved} alt={name} className="size-full object-contain" onError={() => setError(true)} />
       </div>
@@ -146,7 +146,7 @@ export function PluginLogo({ src, name, size = "md" }: { src?: string; name: str
   }
 
   return (
-    <div className={`flex items-center justify-center shrink-0 border bg-muted/40 text-muted-foreground ${dim}`}>
+    <div className={`flex shrink-0 items-center justify-center border bg-muted/40 text-muted-foreground ${dim}`}>
       <Puzzle className={iconSize} />
     </div>
   );

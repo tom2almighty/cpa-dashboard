@@ -83,7 +83,7 @@ function FieldControl({
         <Label htmlFor={id} className="font-mono text-sm">
           {field.name}
         </Label>
-        {field.description && <p className="mt-0.5 text-sm text-muted-foreground">{field.description}</p>}
+        {field.description && <p className="mt-0.5 text-muted-foreground text-sm">{field.description}</p>}
       </div>
       <div className={kind === "json" ? "" : "shrink-0"}>{control}</div>
     </div>
@@ -158,7 +158,7 @@ export function ConfigDialog({ plugin, onClose }: { plugin: Plugin; onClose: () 
           </div>
         )}
         {error ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-destructive text-sm">
             {errorText(error)}
           </p>
         ) : !data ? (
@@ -216,15 +216,15 @@ export function PluginViewerDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex h-[88vh] max-h-[92vh] w-[95vw] max-w-5xl flex-col overflow-hidden p-0 sm:max-w-5xl">
-        <DialogHeader className="flex flex-row items-center justify-between border-b px-4 py-2.5 space-y-0">
-          <div className="flex items-center gap-2 min-w-0 pr-4">
+        <DialogHeader className="flex flex-row items-center justify-between space-y-0 border-b px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2 pr-4">
             <Globe className="size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
-              <DialogTitle className="truncate text-sm font-semibold">{title}</DialogTitle>
-              {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+              <DialogTitle className="truncate font-semibold text-sm">{title}</DialogTitle>
+              {subtitle && <p className="truncate text-muted-foreground text-xs">{subtitle}</p>}
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0 pr-6">
+          <div className="flex shrink-0 items-center gap-1.5 pr-6">
             <Button
               variant="ghost"
               size="icon-sm"

@@ -19,7 +19,7 @@ const STRATEGY_ICONS: Record<RoutingStrategy, typeof ArrowLeftRight> = {
 
 function ModifiedTag({ label }: { label: string }) {
   return (
-    <Badge variant="outline" className="h-4.5 border-primary/30 px-1.5 text-xs font-normal text-primary">
+    <Badge variant="outline" className="h-4.5 border-primary/30 px-1.5 font-normal text-primary text-xs">
       {label}
     </Badge>
   );
@@ -67,10 +67,10 @@ export function PolicyStrip({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-xs font-medium text-muted-foreground">{t("routing.strategy_label")}</h2>
+            <h2 className="font-medium text-muted-foreground text-xs">{t("routing.strategy_label")}</h2>
             {strategyChanged && <ModifiedTag label={t("routing.modified")} />}
           </div>
-          <span className="hidden text-xs text-muted-foreground sm:inline">{t("routing.policy_title")}</span>
+          <span className="hidden text-muted-foreground text-xs sm:inline">{t("routing.policy_title")}</span>
         </div>
 
         <ToggleGroup
@@ -90,7 +90,7 @@ export function PolicyStrip({
                 key={strategy}
                 value={strategy}
                 className={cn(
-                  "h-8 w-full min-w-0 justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground",
+                  "h-8 w-full min-w-0 justify-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground text-xs hover:bg-transparent hover:text-foreground",
                   "aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:bg-input/40",
                 )}
               >
@@ -101,7 +101,7 @@ export function PolicyStrip({
           })}
         </ToggleGroup>
 
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="text-muted-foreground text-xs leading-relaxed">
           {t(`routing.strategy_${strategyKey(settings.strategy)}_desc` as never)}
         </p>
       </div>
@@ -116,10 +116,10 @@ export function PolicyStrip({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-xs font-medium text-muted-foreground">{t("routing.session_affinity")}</h2>
+              <h2 className="font-medium text-muted-foreground text-xs">{t("routing.session_affinity")}</h2>
               {affinityChanged && <ModifiedTag label={t("routing.modified")} />}
             </div>
-            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-1 line-clamp-2 text-muted-foreground text-xs leading-relaxed">
               {t("routing.session_affinity_desc")}
             </p>
           </div>
@@ -154,10 +154,10 @@ export function PolicyStrip({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-xs font-medium text-muted-foreground">{t("routing.retry_label")}</h2>
+            <h2 className="font-medium text-muted-foreground text-xs">{t("routing.retry_label")}</h2>
             {retryChanged && <ModifiedTag label={t("routing.modified")} />}
           </div>
-          <Link to="/config" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
+          <Link to="/config" className="text-muted-foreground text-xs hover:text-foreground hover:underline">
             {t("routing.more_config")}
           </Link>
         </div>
@@ -165,8 +165,8 @@ export function PolicyStrip({
         <div className="space-y-2">
           <label htmlFor="routing-request-retry" className="flex items-center justify-between gap-3">
             <span className="min-w-0">
-              <span className="block text-xs font-medium">{t("routing.request_retry")}</span>
-              <span className="block text-xs text-muted-foreground">{t("routing.request_retry_desc")}</span>
+              <span className="block font-medium text-xs">{t("routing.request_retry")}</span>
+              <span className="block text-muted-foreground text-xs">{t("routing.request_retry_desc")}</span>
             </span>
             <Input
               id="routing-request-retry"
@@ -182,8 +182,8 @@ export function PolicyStrip({
           </label>
           <label htmlFor="routing-max-retry-credentials" className="flex items-center justify-between gap-3">
             <span className="min-w-0">
-              <span className="block text-xs font-medium">{t("routing.max_retry_credentials")}</span>
-              <span className="block text-xs text-muted-foreground">{t("routing.max_retry_credentials_desc")}</span>
+              <span className="block font-medium text-xs">{t("routing.max_retry_credentials")}</span>
+              <span className="block text-muted-foreground text-xs">{t("routing.max_retry_credentials_desc")}</span>
             </span>
             <Input
               id="routing-max-retry-credentials"

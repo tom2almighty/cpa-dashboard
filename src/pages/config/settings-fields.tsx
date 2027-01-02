@@ -133,7 +133,7 @@ export function SettingField({ setting }: { setting: Setting }) {
           if (val !== null && (hasEmptyOption || val !== "")) setValue(setting, val);
         }}
       >
-        <SelectTrigger id={id} aria-labelledby={labelId} className="min-w-44 w-auto max-w-xs sm:max-w-sm">
+        <SelectTrigger id={id} aria-labelledby={labelId} className="w-auto min-w-44 max-w-xs sm:max-w-sm">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -160,10 +160,10 @@ export function SettingField({ setting }: { setting: Setting }) {
           value={text}
           onChange={(e) => setValue(setting, e.target.value.trim() ? e.target.value : "")}
           placeholder={placeholder}
-          className="w-full pr-9 text-xs font-mono"
+          className="w-full pr-9 font-mono text-xs"
         />
         {text && (
-          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center">
+          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center">
             <Button
               type="button"
               variant="ghost"
@@ -248,7 +248,7 @@ export function SettingField({ setting }: { setting: Setting }) {
     const isInt = setting.type === "int";
     const isFloat = setting.type === "float";
     control = (
-      <div className="flex items-center gap-1.5 w-full sm:w-80">
+      <div className="flex w-full items-center gap-1.5 sm:w-80">
         <Input
           id={id}
           aria-labelledby={labelId}
@@ -263,7 +263,7 @@ export function SettingField({ setting }: { setting: Setting }) {
             type="button"
             variant="ghost"
             size="icon-xs"
-            className="text-muted-foreground hover:text-foreground shrink-0"
+            className="shrink-0 text-muted-foreground hover:text-foreground"
             title={t("common.copy")}
             aria-label={t("config.settings.copy_value")}
             onClick={copyValue}
@@ -288,21 +288,21 @@ export function SettingField({ setting }: { setting: Setting }) {
     <div
       className={`flex flex-col gap-3 py-4 transition-colors ${
         wide ? "" : "sm:flex-row sm:items-center sm:justify-between"
-      } ${isModified ? "bg-primary/5 rounded-lg px-3 -mx-3" : ""}`}
+      } ${isModified ? "-mx-3 rounded-lg bg-primary/5 px-3" : ""}`}
     >
       <div className={`min-w-0 ${wide ? "" : "pr-4"}`}>
         <div className="flex items-center gap-2">
           {/* 这里刻意不用 htmlFor（点标题不该改值），所以也放开文本选中：Label 基础样式带 select-none */}
-          <Label id={labelId} className="font-medium text-sm select-text">
+          <Label id={labelId} className="select-text font-medium text-sm">
             {t(`config.fields.${setting.endpoint}.label` as never)}
           </Label>
           {isModified && (
-            <Badge variant="outline" className="text-xs h-4.5 px-1.5 text-primary border-primary/30 font-normal">
+            <Badge variant="outline" className="h-4.5 border-primary/30 px-1.5 font-normal text-primary text-xs">
               {t("config.settings.modified")}
             </Badge>
           )}
         </div>
-        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+        <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
           {t(`config.fields.${setting.endpoint}.hint` as never)}
         </p>
       </div>
@@ -428,7 +428,7 @@ function IceServerList({ servers, write }: { servers: IceServer[]; write: (next:
 
   return (
     <div className="grid gap-2">
-      {servers.length === 0 && <p className="text-xs text-muted-foreground">{t("config.settings.ice_empty")}</p>}
+      {servers.length === 0 && <p className="text-muted-foreground text-xs">{t("config.settings.ice_empty")}</p>}
       {servers.map((server, index) => (
         <IceServerRow
           key={serverKeys.current[index]}
@@ -451,7 +451,7 @@ function IceServerList({ servers, write }: { servers: IceServer[]; write: (next:
         <Plus className="size-3.5" />
         {t("config.settings.ice_add")}
       </Button>
-      <p className="text-xs text-muted-foreground">{t("config.settings.ice_hint")}</p>
+      <p className="text-muted-foreground text-xs">{t("config.settings.ice_hint")}</p>
     </div>
   );
 }
@@ -485,7 +485,7 @@ function IceServerRow({
   return (
     <div className="grid gap-2 rounded-lg border p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="font-medium text-muted-foreground text-xs">
           {t("config.settings.ice_server", { index: index + 1 })}
         </span>
         <Button
@@ -621,7 +621,7 @@ function PatternRulesField({ value, write }: { value: PatternRule[]; write: (nex
 
   return (
     <div className="grid gap-2">
-      {rows.length === 0 && <p className="text-xs text-muted-foreground">{t("config.settings.pattern_empty")}</p>}
+      {rows.length === 0 && <p className="text-muted-foreground text-xs">{t("config.settings.pattern_empty")}</p>}
       {rows.map((row, index) => (
         <div key={rowKeys.current[index]} className="flex items-center gap-2">
           <Input
@@ -688,7 +688,7 @@ function StringMapField({ value, write }: { value: StringMap; write: (next: Stri
 
   return (
     <div className="grid gap-2">
-      {rows.length === 0 && <p className="text-xs text-muted-foreground">{t("config.settings.map_empty")}</p>}
+      {rows.length === 0 && <p className="text-muted-foreground text-xs">{t("config.settings.map_empty")}</p>}
       {rows.map((row, index) => (
         <div key={rowKeys.current[index]} className="flex items-center gap-2">
           <Input
@@ -785,7 +785,7 @@ function AuthRuleList({ rules, write }: { rules: AuthRule[]; write: (next: AuthR
 
   return (
     <div className="grid gap-2">
-      {rules.length === 0 && <p className="text-xs text-muted-foreground">{t("config.settings.auth_empty")}</p>}
+      {rules.length === 0 && <p className="text-muted-foreground text-xs">{t("config.settings.auth_empty")}</p>}
       {rules.map((rule, index) => (
         <AuthRuleCard
           key={ruleKeys.current[index]}
@@ -841,7 +841,7 @@ function AuthRuleCard({
   return (
     <div className="grid gap-3 rounded-lg border p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="font-medium text-muted-foreground text-xs">
           {t("config.settings.auth_rule", { index: index + 1 })}
         </span>
         <Button
@@ -882,7 +882,7 @@ function AuthRuleCard({
             </label>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{t("config.settings.auth_apply_hint")}</p>
+        <p className="text-muted-foreground text-xs">{t("config.settings.auth_apply_hint")}</p>
       </div>
 
       <div className="grid gap-1.5">
@@ -963,7 +963,7 @@ function ChannelEntriesField({
 
   return (
     <div className="grid gap-2">
-      {channels.length === 0 && <p className="text-xs text-muted-foreground">{t("config.settings.channel_empty")}</p>}
+      {channels.length === 0 && <p className="text-muted-foreground text-xs">{t("config.settings.channel_empty")}</p>}
       {channels.map(([channel, entries], index) => (
         <div key={channelKeys.current[index]} className="grid gap-3 rounded-lg border p-3">
           <div className="flex items-center gap-2">
@@ -1037,7 +1037,7 @@ function EntryList({
       {entries.map((entry, index) => (
         <div key={entryKeys.current[index]} className="grid gap-3 rounded-lg border border-dashed p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="font-medium text-muted-foreground text-xs">
               {t("config.settings.channel_entry", { index: index + 1 })}
             </span>
             <Button

@@ -64,7 +64,7 @@ export function ExcludedModelsEditor({ id, value, onChange, label, hint, placeho
       <div className="flex items-center justify-between gap-2">
         <div>
           <Label htmlFor={id}>{label}</Label>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{hint}</p>
+          <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{hint}</p>
         </div>
         <ModeTabs mode={textMode ? "text" : "visual"} onChange={setMode} />
       </div>
@@ -85,7 +85,7 @@ export function ExcludedModelsEditor({ id, value, onChange, label, hint, placeho
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="text-xs text-destructive hover:underline cursor-pointer"
+                className="cursor-pointer text-destructive text-xs hover:underline"
               >
                 {t("models.clear_all")}
               </button>
@@ -93,7 +93,7 @@ export function ExcludedModelsEditor({ id, value, onChange, label, hint, placeho
           </div>
 
           {rules.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-3 text-center text-xs text-muted-foreground">
+            <div className="rounded-lg border border-dashed p-3 text-center text-muted-foreground text-xs">
               {t("models.no_rules")}
             </div>
           ) : (
@@ -101,13 +101,13 @@ export function ExcludedModelsEditor({ id, value, onChange, label, hint, placeho
               {rules.map((rule) => (
                 <span
                   key={rule}
-                  className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 font-mono text-xs text-destructive"
+                  className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 font-mono text-destructive text-xs"
                 >
                   <span>{rule}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveRule(rule)}
-                    className="hover:opacity-75 cursor-pointer"
+                    className="cursor-pointer hover:opacity-75"
                     aria-label={t("models.remove_rule_aria", { rule })}
                   >
                     <X className="size-3" />

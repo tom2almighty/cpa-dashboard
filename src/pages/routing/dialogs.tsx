@@ -154,7 +154,7 @@ export function WeightsDialog({
         </DialogHeader>
         <form id="routing-weights-form" onSubmit={submit} className="space-y-3 py-1">
           {strategy !== "weighted-round-robin" && (
-            <p className="rounded-md border bg-muted/40 px-2.5 py-2 text-xs text-muted-foreground">
+            <p className="rounded-md border bg-muted/40 px-2.5 py-2 text-muted-foreground text-xs">
               {t("routing.weights_inactive_hint", {
                 strategy: t(`routing.strategy_${strategyKey(strategy)}` as never),
               })}
@@ -163,7 +163,7 @@ export function WeightsDialog({
           <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
             {member.weights.map((slot, index) => (
               <label key={slot.index} htmlFor={`routing-weight-${slot.index}`} className="flex items-center gap-3">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground" title={slot.label}>
+                <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground text-xs" title={slot.label}>
                   {slot.label || t("routing.weight_slot", { index: index + 1 })}
                 </span>
                 <Input
@@ -185,8 +185,8 @@ export function WeightsDialog({
               </label>
             ))}
           </div>
-          {invalid && <p className="text-xs text-destructive">{t("routing.weight_invalid")}</p>}
-          <p className="text-xs text-muted-foreground">{t("routing.weights_hint")}</p>
+          {invalid && <p className="text-destructive text-xs">{t("routing.weight_invalid")}</p>}
+          <p className="text-muted-foreground text-xs">{t("routing.weights_hint")}</p>
         </form>
         <DialogFooter className="flex-row items-center justify-between sm:justify-between">
           <div>
@@ -246,7 +246,7 @@ export function ReviewDialog({
                 {settingChanges.map((change) => (
                   <li key={`s-${change.field}`} className="flex items-center justify-between gap-3">
                     <span>{t(SETTING_LABEL[change.field] as never)}</span>
-                    <span className="font-mono tabular-nums text-muted-foreground">
+                    <span className="font-mono text-muted-foreground tabular-nums">
                       {settingValue(t, change.field, change.from)} →{" "}
                       <span className="text-foreground">{settingValue(t, change.field, change.to)}</span>
                     </span>
@@ -266,7 +266,7 @@ export function ReviewDialog({
                   return (
                     <li key={`p-${change.memberKey}`} className="flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate">{member.name}</span>
-                      <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
+                      <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
                         P{change.from} → <span className="text-foreground">P{change.to}</span>
                       </span>
                     </li>
@@ -295,7 +295,7 @@ export function ReviewDialog({
                           <span className="text-muted-foreground"> · {slot?.label || `#${change.index + 1}`}</span>
                         )}
                       </span>
-                      <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
+                      <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
                         {change.from ?? 1} → <span className="text-foreground">{change.to ?? 1}</span>
                       </span>
                     </li>

@@ -58,7 +58,7 @@ export function ModelAliasesEditor({ id, value, onChange, label, hint, placehold
       <div className="flex items-center justify-between gap-2">
         <div>
           <Label htmlFor={id}>{label}</Label>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{hint}</p>
+          <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{hint}</p>
         </div>
         <ModeTabs mode={textMode ? "text" : "visual"} onChange={setMode} />
       </div>
@@ -73,7 +73,7 @@ export function ModelAliasesEditor({ id, value, onChange, label, hint, placehold
         />
       ) : (
         <div className="grid gap-1.5">
-          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 text-xs font-medium text-muted-foreground">
+          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 font-medium text-muted-foreground text-xs">
             <span>{t("providers.upstream_model")}</span>
             <span>{t("providers.mapped_alias")}</span>
             <span className="w-7" />

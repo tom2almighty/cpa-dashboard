@@ -190,7 +190,7 @@ function HeaderCollapseButton() {
       title={label}
       aria-label={label}
       onClick={toggleSidebar}
-      className="hidden md:inline-flex text-muted-foreground hover:text-foreground shrink-0 group-data-[collapsible=icon]:mt-1"
+      className="hidden shrink-0 text-muted-foreground hover:text-foreground group-data-[collapsible=icon]:mt-1 md:inline-flex"
     >
       {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
     </Button>
@@ -206,7 +206,7 @@ export function Layout() {
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="flex flex-row items-center justify-between group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1 p-2">
+        <SidebarHeader className="flex flex-row items-center justify-between p-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1">
           <NavLink
             to="/"
             className="flex h-8 items-center gap-2 px-1 font-semibold transition-opacity hover:opacity-80 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
@@ -232,7 +232,7 @@ export function Layout() {
                 onClick={() => setOpenVersion(true)}
                 className="justify-between group-data-[collapsible=icon]:justify-center"
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
                   <Sparkles className="size-4 shrink-0 text-primary" />
                   <span className="truncate text-xs group-data-[collapsible=icon]:hidden">{t("version.title")}</span>
                 </div>
@@ -265,8 +265,8 @@ export function Layout() {
         <main
           className={
             isPluginView
-              ? "flex-1 w-full h-[calc(100vh-3rem)] md:h-screen p-0 overflow-hidden"
-              : "mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-8 md:py-8"
+              ? "h-[calc(100vh-3rem)] w-full flex-1 overflow-hidden p-0 md:h-screen"
+              : "mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:p-8"
           }
         >
           <Suspense fallback={<Spinner className="mx-auto mt-24 size-6 text-muted-foreground" />}>

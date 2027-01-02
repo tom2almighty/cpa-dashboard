@@ -176,7 +176,7 @@ export function YamlEditor({
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive text-sm">
         {t("config.yaml.load_failed", { message: errorText(error) })}
       </p>
     );
@@ -187,9 +187,9 @@ export function YamlEditor({
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         {/* 代码搜索工具栏 */}
-        <div className="flex items-center gap-2 flex-1 max-w-md">
+        <div className="flex max-w-md flex-1 items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={searchInputRef}
               value={searchQuery}
@@ -202,11 +202,11 @@ export function YamlEditor({
                 }
               }}
               placeholder={t("config.yaml.search_placeholder")}
-              className="h-8 pl-8 pr-16 text-xs font-mono"
+              className="h-8 pr-16 pl-8 font-mono text-xs"
             />
             {searchQuery && (
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                <span className="text-xs tabular-nums text-muted-foreground font-mono">
+              <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+                <span className="font-mono text-muted-foreground text-xs tabular-nums">
                   {searchResults.total > 0
                     ? `${searchResults.current}/${searchResults.total}`
                     : t("config.yaml.no_match")}
@@ -252,7 +252,7 @@ export function YamlEditor({
         {/* 撤销修改与保存操作 */}
         <div className="flex flex-wrap items-center gap-2">
           <div
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="flex items-center gap-1.5 text-muted-foreground text-xs"
             title={t("config.yaml.raw_mode_hint")}
           >
             <Switch
@@ -261,11 +261,11 @@ export function YamlEditor({
               disabled={dirty || save.isPending}
               onCheckedChange={(checked) => setRawMode(checked)}
             />
-            <Label htmlFor="yaml-raw-mode" className="cursor-pointer text-xs font-normal text-muted-foreground">
+            <Label htmlFor="yaml-raw-mode" className="cursor-pointer font-normal text-muted-foreground text-xs">
               {t("config.yaml.raw_mode")}
             </Label>
           </div>
-          <p className="hidden text-xs text-muted-foreground xl:block">{t("config.yaml.save_hint")}</p>
+          <p className="hidden text-muted-foreground text-xs xl:block">{t("config.yaml.save_hint")}</p>
           <Button
             variant="outline"
             size="sm"

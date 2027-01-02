@@ -29,7 +29,7 @@ function ConfigHeaderActions() {
 
   return (
     <div className="flex items-center gap-2">
-      <Badge variant="secondary" className="px-2 py-0.5 text-xs font-normal">
+      <Badge variant="secondary" className="px-2 py-0.5 font-normal text-xs">
         {dirtyCount} {t("config.pending_save")}
       </Badge>
       <Button variant="outline" size="sm" onClick={resetPatch} disabled={isSaving} className="h-8 text-xs">
@@ -49,13 +49,13 @@ type SearchMatch = { group: ConfigGroup; section: ConfigSection; items: Setting[
 function ConfigSearchResults({ matches }: { matches: SearchMatch[] }) {
   const { t } = useI18n();
   if (matches.length === 0) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">{t("config.search_empty")}</p>;
+    return <p className="py-12 text-center text-muted-foreground text-sm">{t("config.search_empty")}</p>;
   }
   return (
     <div className="grid gap-8">
       {matches.map(({ group, section, items }) => (
         <section key={`${group.id}-${section.id}`}>
-          <h2 className="mb-1 text-sm font-medium">
+          <h2 className="mb-1 font-medium text-sm">
             {t(`config.groups.${group.id}` as never)}
             <span className="mx-1.5 text-muted-foreground">/</span>
             <span className="text-muted-foreground">{t(`config.sections.${group.id}.${section.id}` as never)}</span>
@@ -164,14 +164,14 @@ function ConfigPageInner() {
               >
                 <ChevronLeft className="size-4" />
               </Button>
-              <div ref={tabsRef} className="min-w-0 flex-1 overflow-x-auto scroll-smooth no-scrollbar">
+              <div ref={tabsRef} className="no-scrollbar min-w-0 flex-1 overflow-x-auto scroll-smooth">
                 <TabsList className="h-9 w-max gap-1">
                   {GROUPS.map((g) => (
                     <TabsTrigger key={g.id} value={g.id} className="shrink-0 px-2.5 py-1 text-xs sm:text-sm">
                       {t(`config.tabs.${g.id}` as never)}
                     </TabsTrigger>
                   ))}
-                  <div className="h-4 w-px bg-border my-auto mx-1 shrink-0" aria-hidden />
+                  <div className="mx-1 my-auto h-4 w-px shrink-0 bg-border" aria-hidden />
                   <TabsTrigger value="payload" className="shrink-0 px-2.5 py-1 text-xs sm:text-sm">
                     {t("config.tab_payload_rules")}
                   </TabsTrigger>
@@ -201,7 +201,7 @@ function ConfigPageInner() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t("config.search_placeholder")}
                   aria-label={t("config.search_placeholder")}
-                  className="h-8 w-40 pl-8 pr-8 text-xs sm:w-52"
+                  className="h-8 w-40 px-8 text-xs sm:w-52"
                 />
                 {query && (
                   <button

@@ -190,13 +190,13 @@ function RuleDialog({
 
           <div className="space-y-4 py-4">
             {hasHiddenFields(rule.original) && (
-              <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <p className="rounded-lg bg-muted px-3 py-2 text-muted-foreground text-xs">
                 {t("config.payload.hidden_fields")}
               </p>
             )}
             {!editing && (
               <div>
-                <Label className="text-xs text-muted-foreground">{t("config.payload.presets")}</Label>
+                <Label className="text-muted-foreground text-xs">{t("config.payload.presets")}</Label>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <Button
                     type="button"
@@ -333,7 +333,7 @@ function RuleDialog({
                 className="mt-1 min-h-32 font-mono text-xs"
                 required
               />
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-muted-foreground text-xs">
                 {section === "filter" ? t("config.payload.filter_hint") : t("config.payload.json_hint")}
               </p>
             </div>
@@ -412,7 +412,7 @@ function ReplaceRuleDialog({
 
           <div className="space-y-4 py-4">
             {hasHiddenFields(rule.original) && (
-              <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+              <p className="rounded-lg bg-muted px-3 py-2 text-muted-foreground text-xs">
                 {t("config.payload.hidden_fields")}
               </p>
             )}
@@ -542,7 +542,7 @@ function ReplaceRuleDialog({
                   )}
                 </div>
                 {!allTarget && (
-                  <p className="text-xs text-muted-foreground">{t("config.payload.replace_positions_hint")}</p>
+                  <p className="text-muted-foreground text-xs">{t("config.payload.replace_positions_hint")}</p>
                 )}
               </>
             ) : (
@@ -556,7 +556,7 @@ function ReplaceRuleDialog({
                   className="mt-1 min-h-24 font-mono text-xs"
                   required
                 />
-                <p className="mt-1 text-xs text-muted-foreground">{t("config.payload.replace_paths_hint")}</p>
+                <p className="mt-1 text-muted-foreground text-xs">{t("config.payload.replace_paths_hint")}</p>
               </div>
             )}
 
@@ -648,7 +648,7 @@ function ReplaceRuleDialog({
                   </div>
                 ))}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">{t("config.payload.replace_hint")}</p>
+              <p className="mt-1 text-muted-foreground text-xs">{t("config.payload.replace_hint")}</p>
             </div>
           </div>
 
@@ -694,7 +694,7 @@ function RuleCard<T extends RuleModels>({
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CardTitle className="text-sm font-medium">{title}</CardTitle>
+            <CardTitle className="font-medium text-sm">{title}</CardTitle>
             <Badge variant="outline">{badge}</Badge>
           </div>
           <Button size="xs" variant="outline" onClick={onAdd}>
@@ -706,17 +706,17 @@ function RuleCard<T extends RuleModels>({
       </CardHeader>
       <CardContent className="space-y-3">
         {!rules?.length ? (
-          <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+          <div className="rounded-lg border border-dashed p-4 text-center text-muted-foreground text-xs">
             {t("config.payload.empty")}
           </div>
         ) : (
           rules.map((rule, idx) => {
             const ruleKey = `${section}-${idx}-${rule.models?.map((m) => `${m.name}:${m.protocol ?? ""}`).join("|") || "all"}`;
             return (
-              <div key={ruleKey} className="rounded-lg border bg-muted/20 p-3 text-xs space-y-2">
+              <div key={ruleKey} className="space-y-2 rounded-lg border bg-muted/20 p-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-muted-foreground font-medium">{t("config.payload.target_models")}</span>
+                    <span className="font-medium text-muted-foreground">{t("config.payload.target_models")}</span>
                     {rule.models?.length ? (
                       rule.models.map((m) => (
                         <Badge key={`${m.name}-${m.protocol ?? ""}`} variant="secondary" className="font-mono text-xs">
@@ -765,8 +765,8 @@ function ParamsBody({ rule }: { rule: PayloadRuleItem }) {
   if (!rule.params) return null;
   return (
     <div>
-      <span className="text-muted-foreground font-medium">{t("config.payload.param_rules")}</span>
-      <pre className="mt-1 overflow-x-auto rounded bg-muted/50 p-2 font-mono text-xs text-foreground">
+      <span className="font-medium text-muted-foreground">{t("config.payload.param_rules")}</span>
+      <pre className="mt-1 overflow-x-auto rounded bg-muted/50 p-2 font-mono text-foreground text-xs">
         {Array.isArray(rule.params) ? rule.params.join("\n") : JSON.stringify(rule.params, null, 2)}
       </pre>
     </div>
@@ -785,7 +785,7 @@ function ReplaceBody({ rule }: { rule: PayloadReplaceRuleItem }) {
   return (
     <>
       <div>
-        <span className="text-muted-foreground font-medium">{t("config.payload.replace_target")}: </span>
+        <span className="font-medium text-muted-foreground">{t("config.payload.replace_target")}: </span>
         {target?.paths?.length
           ? t("config.payload.replace_target_paths", { paths: target.paths.join(", ") })
           : target?.all
@@ -797,7 +797,7 @@ function ReplaceBody({ rule }: { rule: PayloadReplaceRuleItem }) {
       </div>
       {rule.replacements?.length ? (
         <div>
-          <span className="text-muted-foreground font-medium">{t("config.payload.replacements")}</span>
+          <span className="font-medium text-muted-foreground">{t("config.payload.replacements")}</span>
           <ul className="mt-1 space-y-1">
             {rule.replacements.map((entry, entryIndex) => {
               const parsed = parseReplaceEntry(entry);
@@ -932,11 +932,11 @@ export function PayloadRules({ onGoYaml }: { onGoYaml: () => void }) {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-medium">{t("config.payload.title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("config.payload.desc")}</p>
+          <h2 className="font-medium text-base">{t("config.payload.title")}</h2>
+          <p className="mt-1 text-muted-foreground text-sm">{t("config.payload.desc")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button

@@ -198,7 +198,7 @@ function ModelMappingEditor({
       <div className="flex items-center justify-between gap-2">
         <div>
           <Label htmlFor={`${p}-models`}>{t("providers.mapping_label")}</Label>
-          <p className="text-xs text-muted-foreground">{t("providers.mapping_hint")}</p>
+          <p className="text-muted-foreground text-xs">{t("providers.mapping_hint")}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
@@ -227,7 +227,7 @@ function ModelMappingEditor({
             className="min-h-24 font-mono text-sm"
             placeholder={"gpt-4o => 4o\ngpt-4o-mini"}
           />
-          <p className="text-xs text-muted-foreground">{t("providers.mapping_text_hint")}</p>
+          <p className="text-muted-foreground text-xs">{t("providers.mapping_text_hint")}</p>
         </>
       ) : (
         <>
@@ -307,7 +307,7 @@ function ModelMappingEditor({
 
           {rows.length > 0 && (
             <div className="grid gap-1.5">
-              <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 text-xs font-medium text-muted-foreground">
+              <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 font-medium text-muted-foreground text-xs">
                 <span>{t("providers.upstream_model")}</span>
                 <span>{t("providers.mapped_alias")}</span>
                 <span className="w-6" />
@@ -399,7 +399,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
             />
           </div>
           <div className="flex flex-wrap items-center gap-4 sm:col-span-3">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-muted-foreground text-xs">
               <span>{t("providers.connection_pool")}</span>
               <Select
                 items={[
@@ -424,7 +424,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
               </Select>
             </div>
             {kind.websockets && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs">
                 <Switch
                   checked={row.websockets}
                   onCheckedChange={(checked) => setRow(index, { websockets: checked })}
@@ -434,7 +434,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
               </div>
             )}
             {kind.httpToWebsockets && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs">
                 <Switch
                   checked={row.httpToWebsockets}
                   onCheckedChange={(checked) => setRow(index, { httpToWebsockets: checked })}
@@ -444,7 +444,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
               </div>
             )}
             {kind.disableImageGeneration && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs">
                 <span>{t("providers.disable_image_generation")}</span>
                 <Select
                   items={DISABLE_IMAGE_GENERATION_MODES.map((mode) => ({
@@ -476,7 +476,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
               </div>
             )}
             {kind.nativeToolSearch && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 text-muted-foreground text-xs">
                 <Switch
                   checked={row.nativeToolSearch}
                   onCheckedChange={(checked) => setRow(index, { nativeToolSearch: checked })}
@@ -487,7 +487,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
             )}
             {kind.cloak && (
               <>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
                   <span>{t("providers.cloak_mode")}</span>
                   <Select
                     items={CLOAK_MODES.map((mode) => ({
@@ -513,7 +513,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
                   <span>{t("providers.cloak_entrypoint")}</span>
                   <Select
                     items={CLOAK_ENTRYPOINTS.map((ep) => ({
@@ -541,7 +541,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
                   <span>{t("providers.cloak_cache_ttl")}</span>
                   <Select
                     items={CLOAK_CACHE_TTLS.map((ttl) => ({
@@ -567,7 +567,7 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
                   <span>{t("providers.cloak_caller_system_as_reminder")}</span>
                   <Select
                     items={[
@@ -610,16 +610,16 @@ function KeyRowsEditor({ kind, form, update }: { kind: Kind; form: Form; update:
         <Plus />
         {t("providers.add_key")}
       </Button>
-      <p className="text-xs text-muted-foreground">{t("providers.keys_hint")}</p>
-      {kind.websockets && <p className="text-xs text-muted-foreground">{t("providers.websockets_hint")}</p>}
+      <p className="text-muted-foreground text-xs">{t("providers.keys_hint")}</p>
+      {kind.websockets && <p className="text-muted-foreground text-xs">{t("providers.websockets_hint")}</p>}
       {kind.httpToWebsockets && (
-        <p className="text-xs text-muted-foreground">{t("providers.http_to_websockets_hint")}</p>
+        <p className="text-muted-foreground text-xs">{t("providers.http_to_websockets_hint")}</p>
       )}
-      {kind.cloak && <p className="text-xs text-muted-foreground">{t("providers.cloak_hint")}</p>}
+      {kind.cloak && <p className="text-muted-foreground text-xs">{t("providers.cloak_hint")}</p>}
       {kind.nativeToolSearch && (
-        <p className="text-xs text-muted-foreground">{t("providers.native_tool_search_hint")}</p>
+        <p className="text-muted-foreground text-xs">{t("providers.native_tool_search_hint")}</p>
       )}
-      <p className="text-xs text-muted-foreground">{t("providers.connection_pool_key_hint")}</p>
+      <p className="text-muted-foreground text-xs">{t("providers.connection_pool_key_hint")}</p>
     </div>
   );
 }
@@ -629,7 +629,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
     </div>
   );
 }
@@ -844,7 +844,7 @@ function EditDialog({
                     <div className="flex items-start justify-between gap-3 rounded-md border p-3">
                       <div className="grid gap-1">
                         <Label htmlFor={`${p}-stream-fc-args`}>{t("providers.stream_function_call_arguments")}</Label>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-muted-foreground text-xs">
                           {t("providers.stream_function_call_arguments_hint")}
                         </p>
                       </div>
@@ -892,7 +892,7 @@ function EditDialog({
                   <div className="flex items-start justify-between gap-3 rounded-md border p-3">
                     <div className="grid gap-1">
                       <Label htmlFor={`${p}-vertex-sig`}>{t("providers.allow_vertex_signatures")}</Label>
-                      <p className="text-xs text-muted-foreground">{t("providers.allow_vertex_signatures_hint")}</p>
+                      <p className="text-muted-foreground text-xs">{t("providers.allow_vertex_signatures_hint")}</p>
                     </div>
                     <Switch
                       id={`${p}-vertex-sig`}
@@ -960,7 +960,7 @@ function EditDialog({
                   <div className="flex items-start justify-between gap-3">
                     <div className="grid gap-1">
                       <Label htmlFor={`${p}-pool`}>{t("providers.connection_pool")}</Label>
-                      <p className="text-xs text-muted-foreground">{t("providers.connection_pool_hint")}</p>
+                      <p className="text-muted-foreground text-xs">{t("providers.connection_pool_hint")}</p>
                     </div>
                     <Switch
                       id={`${p}-pool`}
@@ -1011,7 +1011,7 @@ function EditDialog({
             </div>
           </Tabs>
           {error && (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-destructive text-sm">
               {error}
             </p>
           )}
@@ -1291,7 +1291,7 @@ export function ProvidersPage() {
         }
       />
       {isError ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-destructive text-sm">
           {t("providers.load_failed", { message: errorText(error) })}
         </p>
       ) : (

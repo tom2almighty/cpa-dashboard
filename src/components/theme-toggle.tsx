@@ -39,7 +39,7 @@ export function ThemeToggle({ mode = "sidebar" }: { mode?: "sidebar" | "button" 
               variant="ghost"
               size="sm"
               aria-label={t("theme.title")}
-              className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="gap-1.5 text-muted-foreground text-xs hover:text-foreground"
             >
               <current.icon className="size-3.5" />
               <span>{current.label}</span>

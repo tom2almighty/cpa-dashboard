@@ -116,7 +116,7 @@ export function VerifyDialog({ target, onClose }: { target: AuthFile; onClose: (
             />
           </div>
           {(verify.isError || verify.data?.verified === false) && (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-destructive text-sm">
               {verify.isError ? errorText(verify.error) : t("auth_files.verify_incomplete")}
             </p>
           )}

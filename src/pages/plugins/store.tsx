@@ -107,7 +107,7 @@ export function Store() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-destructive text-sm">
         {t("plugins.store_load_failed", { message: errorText(error) })}
       </p>
     );
@@ -116,7 +116,7 @@ export function Store() {
   return (
     <>
       {data?.source_errors?.map((s) => (
-        <p key={s.source_id} role="alert" className="mb-2 text-sm text-destructive">
+        <p key={s.source_id} role="alert" className="mb-2 text-destructive text-sm">
           {t("plugins.source_load_failed", { name: s.source_name || s.source_url || s.source_id, error: s.message })}
         </p>
       ))}
@@ -130,7 +130,7 @@ export function Store() {
         }}
         className="gap-4"
       >
-        <div className="overflow-x-auto no-scrollbar">
+        <div className="no-scrollbar overflow-x-auto">
           <TabsList variant="line" className="h-8 w-max">
             {FILTERS.map((item) => (
               <TabsTrigger key={item} value={item} className="h-8 shrink-0 px-2.5 text-xs sm:text-sm">
@@ -140,7 +140,7 @@ export function Store() {
           </TabsList>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{t("plugins.store_hint")}</p>
+          <p className="text-muted-foreground text-sm">{t("plugins.store_hint")}</p>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -159,7 +159,7 @@ export function Store() {
                 setPage(1);
               }}
               placeholder={t("plugins.search_placeholder")}
-              className="w-56 sm:w-80 text-xs"
+              className="w-56 text-xs sm:w-80"
             />
           </div>
         </div>
@@ -171,7 +171,7 @@ export function Store() {
               ))}
             </div>
           ) : plugins.length === 0 ? (
-            <div className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
+            <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
               {search.trim()
                 ? t("plugins.store_no_match")
                 : filter === "all"
@@ -197,30 +197,30 @@ export function Store() {
                         <div className="flex items-start gap-3">
                           <PluginLogo src={p.logo} name={p.name || p.id} size="md" />
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <CardTitle className="truncate text-base font-semibold" title={p.name || p.id}>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <CardTitle className="truncate font-semibold text-base" title={p.name || p.id}>
                                 {p.name || p.id}
                               </CardTitle>
                               {p.installed && !p.update_available && (
-                                <Badge variant="secondary" className="text-xs px-1.5 py-0 h-4">
+                                <Badge variant="secondary" className="h-4 px-1.5 py-0 text-xs">
                                   {t("plugins.badge_installed")}
                                 </Badge>
                               )}
                               {p.update_available && (
-                                <Badge variant="default" className="text-xs px-1.5 py-0 h-4">
+                                <Badge variant="default" className="h-4 px-1.5 py-0 text-xs">
                                   {t("plugins.badge_update_available")}
                                 </Badge>
                               )}
                               {!isOfficial && p.repository && (
                                 <Badge
                                   variant="outline"
-                                  className="text-xs px-1.5 py-0 h-4 text-warning border-warning/40"
+                                  className="h-4 border-warning/40 px-1.5 py-0 text-warning text-xs"
                                 >
                                   {t("plugins.badge_third_party")}
                                 </Badge>
                               )}
                               {p.auth_required && (
-                                <Badge variant="outline" className="text-xs px-1.5 py-0 h-4 text-muted-foreground">
+                                <Badge variant="outline" className="h-4 px-1.5 py-0 text-muted-foreground text-xs">
                                   {p.auth_configured
                                     ? t("plugins.badge_auth_configured")
                                     : t("plugins.badge_auth_required")}
@@ -228,7 +228,7 @@ export function Store() {
                               )}
                             </div>
                             <div
-                              className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground truncate"
+                              className="mt-1 flex items-center gap-1.5 truncate text-muted-foreground text-xs"
                               title={p.id}
                             >
                               <span className="font-mono text-xs">{p.id}</span>
@@ -241,7 +241,7 @@ export function Store() {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-0.5 shrink-0">
+                          <div className="flex shrink-0 items-center gap-0.5">
                             {repoUrl && (
                               <Button
                                 variant="ghost"
@@ -274,8 +274,8 @@ export function Store() {
                         </div>
                       </CardHeader>
 
-                      <CardContent className="flex-1 space-y-2.5 pb-3 text-sm text-muted-foreground">
-                        <p className="line-clamp-3 leading-relaxed whitespace-pre-wrap wrap-break-word text-xs sm:text-sm">
+                      <CardContent className="flex-1 space-y-2.5 pb-3 text-muted-foreground text-sm">
+                        <p className="wrap-break-word line-clamp-3 whitespace-pre-wrap text-xs leading-relaxed sm:text-sm">
                           {p.description || t("plugins.no_description")}
                         </p>
 
@@ -285,7 +285,7 @@ export function Store() {
                             {p.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
+                                className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-muted-foreground text-xs"
                               >
                                 #{tag}
                               </span>
@@ -294,7 +294,7 @@ export function Store() {
                         )}
 
                         {/* 规格明细：许可证、安装类型、系统平台 */}
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground/80 pt-1">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 text-muted-foreground/80 text-xs">
                           {p.license && (
                             <span>{t("plugins.label_value", { label: t("plugins.license"), value: p.license })}</span>
                           )}
@@ -318,9 +318,9 @@ export function Store() {
                         </div>
                       </CardContent>
 
-                      <CardFooter className="flex items-center justify-between border-t bg-muted/20 px-4 py-2.5 text-xs text-muted-foreground">
+                      <CardFooter className="flex items-center justify-between border-t bg-muted/20 px-4 py-2.5 text-muted-foreground text-xs">
                         <div className="flex flex-col gap-0.5">
-                          <span className="truncate max-w-30" title={p.source_name || p.source_id}>
+                          <span className="max-w-30 truncate" title={p.source_name || p.source_id}>
                             {p.source_name || p.source_id}
                           </span>
                           <span className="font-mono text-xs">
@@ -332,7 +332,7 @@ export function Store() {
 
                         <div>
                           {p.installed && !p.update_available ? (
-                            <Button size="sm" variant="ghost" disabled className="h-8 text-xs text-muted-foreground">
+                            <Button size="sm" variant="ghost" disabled className="h-8 text-muted-foreground text-xs">
                               {t("plugins.badge_installed")}
                             </Button>
                           ) : (
@@ -398,7 +398,7 @@ export function Store() {
                 </p>
               )}
               <div className="grid gap-1.5 pt-1">
-                <Label htmlFor="plugin-version-input" className="text-xs text-muted-foreground">
+                <Label htmlFor="plugin-version-input" className="text-muted-foreground text-xs">
                   {t("plugins.install_version_label")}
                 </Label>
                 <Input
@@ -406,14 +406,14 @@ export function Store() {
                   value={customVersion}
                   onChange={(e) => setCustomVersion(e.target.value)}
                   placeholder={t("plugins.install_version_placeholder")}
-                  className="h-8 text-xs font-mono"
+                  className="h-8 font-mono text-xs"
                 />
               </div>
-              <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-foreground/90 space-y-1.5">
+              <div className="space-y-1.5 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-foreground/90 text-xs">
                 <p className="font-semibold text-destructive">{t("plugins.security_risk_title")}</p>
                 <p className="text-muted-foreground">{t("plugins.security_risk_desc")}</p>
               </div>
-              <p className="text-xs text-muted-foreground font-medium">{t("plugins.install_confirm_question")}</p>
+              <p className="font-medium text-muted-foreground text-xs">{t("plugins.install_confirm_question")}</p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -89,14 +89,14 @@ export function LoginPage() {
 
   return (
     <main className="relative grid min-h-svh place-items-center px-4 py-8">
-      <div className="absolute right-4 top-4 flex items-center gap-1">
+      <div className="absolute top-4 right-4 flex items-center gap-1">
         <LanguageToggle mode="button" />
         <ThemeToggle mode="button" />
       </div>
       <form onSubmit={submit} className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-2.5">
           <Logo className="size-7" />
-          <h1 className="text-xl font-semibold tracking-tight">{t("login.title")}</h1>
+          <h1 className="font-semibold text-xl tracking-tight">{t("login.title")}</h1>
         </div>
 
         {/* CPA 服务地址选择区 */}
@@ -122,7 +122,7 @@ export function LoginPage() {
             />
             <Label
               htmlFor="toggle-custom-base"
-              className="cursor-pointer text-xs font-normal text-muted-foreground hover:text-foreground"
+              className="cursor-pointer font-normal text-muted-foreground text-xs hover:text-foreground"
             >
               {t("login.custom_base_toggle")}
             </Label>
@@ -134,7 +134,7 @@ export function LoginPage() {
                 placeholder={t("login.custom_base_placeholder")}
                 value={customBase}
                 onChange={(e) => setCustomBase(e.target.value)}
-                className="h-8 text-xs font-mono"
+                className="h-8 font-mono text-xs"
               />
               <div className="flex flex-wrap gap-1.5">
                 <Button
@@ -161,16 +161,16 @@ export function LoginPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setCustomBase("")}
-                  className="h-6 px-2 text-xs text-muted-foreground"
+                  className="h-6 px-2 text-muted-foreground text-xs"
                 >
                   {t("login.clear_custom_base")}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">{t("login.remote_hint")}</p>
+              <p className="text-muted-foreground text-xs">{t("login.remote_hint")}</p>
             </div>
           )}
           {insecureRemote && (
-            <p role="alert" className="mt-3 border-t pt-2.5 text-xs text-warning">
+            <p role="alert" className="mt-3 border-t pt-2.5 text-warning text-xs">
               {t("login.insecure_http_warning")}
             </p>
           )}
@@ -197,24 +197,24 @@ export function LoginPage() {
               variant="ghost"
               size="icon-sm"
               onClick={() => setShowKey(!showKey)}
-              className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label={showKey ? t("login.hide_key") : t("login.show_key")}
             >
               {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </Button>
           </div>
-          <p id="key-hint" className="text-xs text-muted-foreground">
+          <p id="key-hint" className="text-muted-foreground text-xs">
             {t("login.secret_key_hint")}
           </p>
         </div>
 
-        <Label className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-normal">
+        <Label className="mt-4 flex cursor-pointer items-center gap-2 font-normal text-xs">
           <Checkbox checked={remember} onCheckedChange={(v) => setRemember(v === true)} />
           {t("login.remember_me")}
         </Label>
 
         {mutation.isError && (
-          <p role="alert" className="mt-4 rounded-md bg-destructive/10 p-2.5 text-xs text-destructive">
+          <p role="alert" className="mt-4 rounded-md bg-destructive/10 p-2.5 text-destructive text-xs">
             {mutation.error.message}
           </p>
         )}

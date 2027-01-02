@@ -36,7 +36,7 @@ export function LanguageToggle({ mode = "sidebar" }: { mode?: "sidebar" | "butto
               variant="ghost"
               size="sm"
               aria-label={t("language.title")}
-              className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+              className="gap-1.5 text-muted-foreground text-xs hover:text-foreground"
             >
               <Languages className="size-3.5" />
               <span>{current.label}</span>

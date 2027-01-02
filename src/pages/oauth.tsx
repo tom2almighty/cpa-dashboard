@@ -223,7 +223,7 @@ export function ProviderCard({
             <h2 id={`oauth-${provider.id}`} className="truncate font-medium">
               {provider.name}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t(provider.hintKey as never)}</p>
+            <p className="mt-1 text-muted-foreground text-sm">{t(provider.hintKey as never)}</p>
           </div>
         </div>
         {session ? (
@@ -240,7 +240,7 @@ export function ProviderCard({
       </div>
 
       {!session && configMissing && (
-        <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+        <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-warning text-xs">
           {t("oauth.google_ultra_config_required")}{" "}
           <Link to="/config" className="font-medium underline underline-offset-4 hover:opacity-80">
             {t("oauth.open_config")}
@@ -250,7 +250,7 @@ export function ProviderCard({
 
       {!session && supportsProxy && (
         <div className="grid gap-1.5">
-          <Label htmlFor={`proxy-${provider.id}`} className="text-xs text-muted-foreground">
+          <Label htmlFor={`proxy-${provider.id}`} className="text-muted-foreground text-xs">
             {t("oauth.proxy_label")}
           </Label>
           <Input
@@ -266,12 +266,12 @@ export function ProviderCard({
           />
         </div>
       )}
-      {start.isError && <p className="text-xs text-destructive">{errorText(start.error)}</p>}
+      {start.isError && <p className="text-destructive text-xs">{errorText(start.error)}</p>}
 
       {session && (
         <div className="grid gap-4 border-t pt-4">
           <div className="grid gap-2">
-            <span className="text-sm text-muted-foreground">
+            <span className="text-muted-foreground text-sm">
               {session.user_code ? t("oauth.open_device_hint") : t("oauth.open_auth_hint")}
             </span>
             {session.user_code && (
@@ -305,14 +305,14 @@ export function ProviderCard({
                   {t("oauth.submit_callback")}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">{t("oauth.callback_explain")}</p>
+              <p className="text-muted-foreground text-xs">{t("oauth.callback_explain")}</p>
             </form>
           )}
 
           <p
             role="status"
             className={
-              failed || expired ? "text-sm text-destructive" : "flex items-center gap-2 text-sm text-muted-foreground"
+              failed || expired ? "text-destructive text-sm" : "flex items-center gap-2 text-muted-foreground text-sm"
             }
           >
             {failed ? (

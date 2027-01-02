@@ -16,8 +16,21 @@
   },
   "linter": {
     "enabled": true,
+    "domains": {
+      "tailwind": "recommended"
+    },
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "nursery": {
+        "noTailwindRawColors": "error",
+        "useTailwindShorthandClasses": "error",
+        "useSortedClasses": {
+          "level": "error",
+          "options": {
+            "functions": ["cn", "cva"]
+          }
+        }
+      }
     }
   },
   "javascript": {
@@ -37,13 +50,5 @@
         "organizeImports": "on"
       }
     }
-  },
-  "overrides": [
-    {
-      "includes": ["src/components/ui/**"],
-      "linter": {
-        "enabled": false
-      }
-    }
-  ]
+  }
 }

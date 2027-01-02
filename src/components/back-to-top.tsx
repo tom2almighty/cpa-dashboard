@@ -27,7 +27,7 @@ export function BackToTop({ threshold = 300 }: { threshold?: number }) {
       size="icon"
       aria-label={t("common.back_to_top")}
       title={t("common.back_to_top")}
-      className="fixed bottom-6 right-6 z-40 rounded-full bg-background/80 shadow-md backdrop-blur transition-all"
+      className="fixed right-6 bottom-6 z-40 rounded-full bg-background/80 shadow-md backdrop-blur transition-all"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
       <ArrowUp className="size-4" />

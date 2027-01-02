@@ -39,8 +39,8 @@ export function PluginViewPage() {
       <div className="flex size-full min-h-[60vh] flex-col items-center justify-center gap-3 p-6 text-center">
         <Puzzle className="size-10 text-muted-foreground/60" aria-hidden />
         <div className="space-y-1">
-          <p className="text-sm font-medium">{t("plugins.view_not_found")}</p>
-          <p className="text-xs text-muted-foreground">{t("plugins.view_not_found_hint")}</p>
+          <p className="font-medium text-sm">{t("plugins.view_not_found")}</p>
+          <p className="text-muted-foreground text-xs">{t("plugins.view_not_found_hint")}</p>
         </div>
         <Button variant="outline" size="sm" render={<Link to="/plugins" />}>
           <Settings2 className="size-3.5" />
